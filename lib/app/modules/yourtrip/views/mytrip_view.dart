@@ -11,133 +11,144 @@ class TripView extends GetView<WalletController> {
   @override
   Widget build(BuildContext context) {
     final WalletController controller = Get.put(WalletController());
-    bool isOwner = AppConfig().user.isCarOwner;
+    final bool isOwner = AppConfig().user.isCarOwner;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Current Ride"), centerTitle: true),
+      appBar: AppBar(title: const Text("Your Trip"), centerTitle: true),
       body: Padding(
         padding: const EdgeInsets.all(16),
         child: RefreshIndicator(
-          onRefresh: () async {
-            await controller.fetchData();
-          },
-          child: Obx(
-            () => controller.isLoading.value
-                ? Center(child: CircularProgressIndicator())
-                : controller.dataRide.isEmpty &&
-                      controller.dataReturn.isEmpty &&
-                      controller.dataSVehicle.isEmpty
-                ? CustomScrollView(
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    slivers: const [
-                      SliverFillRemaining(
-                        hasScrollBody: false,
-                        child: Center(child: Text("No Ride")),
-                      ),
-                    ],
-                  )
-                : ListView.builder(
-                    itemCount:
-                        controller.dataRide.length +
-                        controller.dataReturn.length +
-                        controller.dataSVehicle.length,
-                    itemBuilder: (context, index) {
-                      if (index < controller.dataRide.length) {
-                        String key = isOwner ? "user" : "driver";
-                        final item = controller.dataRide[index];
-                        return DriverInfoContainer(
-                          refresh: controller.fetchData,
-                          tripType: "Ride",
-                          name: item[key]?["name"] ?? "N/A",
-                          phone: item[key]?["phoneNumber"] ?? "N/A",
-                          image: item[key]?["avatar"] ?? "N/A",
-                          vehicleName: item["car"]?["carName"] ?? "N/A",
-                          fare: item["fare"]?.toString() ?? "0",
-                          startPoint: item["startLocation"] ?? "N/A",
-                          endPoint: item["endLocation"] ?? "N/A" ?? "N/A",
-                          carImage:
-                              item["car"]?["features"]?["images"]?[0] ?? "N/A",
-                          id: item["_id"] ?? "N/A",
-                          driverID: AppConfig().user.isCarOwner
-                              ? (item["user"]?["_id"]) ?? "N/A"
-                              : item["driver"]?["_id"] ?? "N/A",
-                          status: item["status"] ?? "N/A",
-                          date: item["startTime"] ?? DateTime.now().toString(),
-                          isVerified: item["rideOtpVerified"] ?? false,
-                          isPaymentComplete: item["payment"] == "APPROVED",
-                        );
-                      } else if (index <
-                          controller.dataRide.length +
-                              controller.dataReturn.length) {
-                        String key = isOwner ? "user" : "driver";
-                        final item = controller
-                            .dataReturn[index - controller.dataRide.length];
-                        return DriverInfoContainer(
-                          refresh: controller.fetchData,
-                          tripType: "Return",
-                          name: item[key]?["name"] ?? "N/A",
-                          phone: item[key]?["phoneNumber"] ?? "N/A",
-                          image: item[key]?["avatar"] ?? "N/A",
-                          vehicleName: item["car"]?["carName"] ?? "N/A",
-                          fare: item["fare"]?.toString() ?? "0",
-                          startPoint: item["startLocation"] ?? "N/A",
-                          endPoint: item["endLocation"] ?? "N/A" ?? "N/A",
-                          carImage:
-                              item["car"]?["features"]?["images"]?[0] ?? "N/A",
-                          id: item["_id"] ?? "N/A",
-                          driverID: AppConfig().user.isCarOwner
-                              ? (item["user"]?["_id"]) ?? "N/A"
-                              : item["driver"]?["_id"] ?? "N/A",
-                          status: item["status"] ?? "N/A",
-                          date: item["startTime"] ?? DateTime.now().toString(),
-                          isVerified: item["rideOtpVerified"] ?? false,
-                          isPaymentComplete: item["payment"] == "APPROVED",
-                        );
-                      } else {
-                        String key = isOwner ? "passenger" : "driver";
-                        final item =
-                            controller.dataSVehicle[index -
-                                controller.dataRide.length -
-                                controller.dataReturn.length];
-                        //print(item);
-                        return DriverInfoContainer(
-                          refresh: controller.fetchData,
-                          tripType: "Share Vehicle",
-                          name: item[key]?["name"] ?? "N/A",
-                          phone: item[key]?["phoneNumber"] ?? "N/A",
-                          image: item[key]?["avatar"] ?? "N/A",
-                          vehicleName:
-                              item["shareVehicle"]?["vehicle"]?["carName"] ??
-                              "N/A",
-                          fare: item["totalPrice"]?.toString() ?? "0",
-                          startPoint: item["pickupStop"] != null
-                              ? item["pickupStop"][0].toUpperCase() +
-                                    item["pickupStop"].substring(1)
-                              : "N/A",
-                          endPoint: item["dropStop"] != null
-                              ? item["dropStop"][0].toUpperCase() +
-                                    item["dropStop"].substring(1)
-                              : "N/A",
-                          carImage:
-                              item["shareVehicle"]?["vehicle"]?["images"]?[0] ??
-                              "N/A",
-                          id: item["_id"] ?? "N/A",
-                          driverID: isOwner
-                              ? item["driver"] ?? "N/A"
-                              : item["driver"]?["_id"] ?? "N/A",
+          onRefresh: controller.fetchData,
+          child: Obx(() {
+            final rides = controller.dataRide
+                .where((item) => item["payment"] == "APPROVED")
+                .toList();
+            final returns = controller.dataReturn
+                .where((item) => item["payment"] == "APPROVED")
+                .toList();
+            final shareVehicles = controller.dataSVehicle
+                .where((item) => item["payment"] == "APPROVED")
+                .toList();
+            final int itemCount =
+                rides.length + returns.length + shareVehicles.length;
 
-                          passengerID: item[key]?["userId"],
-                          status: item["status"] ?? "N/A",
-                          date: item["journeyStartedAt"] ?? "N/A",
-                          isVerified: item["bookingOtpVerified"] ?? false,
-                          isPaymentComplete: item["payment"] == "APPROVED",
-                        );
-                      }
-                    },
+            if (controller.isLoading.value) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            if (itemCount == 0) {
+              return CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: const [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: Text("No Ride")),
                   ),
-          ),
+                ],
+              );
+            }
+
+            return ListView.builder(
+              itemCount: itemCount,
+              itemBuilder: (context, index) {
+                if (index < rides.length) {
+                  final item = rides[index];
+                  return _rideCard(
+                    item: item,
+                    isOwner: isOwner,
+                    tripType: "Ride",
+                    refresh: controller.fetchData,
+                  );
+                }
+
+                if (index < rides.length + returns.length) {
+                  final item = returns[index - rides.length];
+                  return _rideCard(
+                    item: item,
+                    isOwner: isOwner,
+                    tripType: "Return",
+                    refresh: controller.fetchData,
+                  );
+                }
+
+                final item =
+                    shareVehicles[index - rides.length - returns.length];
+                return _shareVehicleCard(
+                  item: item,
+                  isOwner: isOwner,
+                  refresh: controller.fetchData,
+                );
+              },
+            );
+          }),
         ),
       ),
+    );
+  }
+
+  Widget _rideCard({
+    required Map<String, dynamic> item,
+    required bool isOwner,
+    required String tripType,
+    required Future<void> Function() refresh,
+  }) {
+    final String personKey = isOwner ? "user" : "driver";
+
+    return DriverInfoContainer(
+      refresh: refresh,
+      tripType: tripType,
+      name: item[personKey]?["name"] ?? "N/A",
+      phone: item[personKey]?["phoneNumber"] ?? "N/A",
+      image: item[personKey]?["avatar"] ?? "N/A",
+      vehicleName: item["car"]?["carName"] ?? "N/A",
+      fare: item["fare"]?.toString() ?? "0",
+      startPoint: item["startLocation"] ?? "N/A",
+      endPoint: item["endLocation"] ?? "N/A",
+      carImage: item["car"]?["features"]?["images"]?[0] ?? "N/A",
+      id: item["_id"] ?? "N/A",
+      driverID: isOwner
+          ? (item["user"]?["_id"] ?? "N/A")
+          : (item["driver"]?["_id"] ?? "N/A"),
+      status: item["status"] ?? "N/A",
+      date: item["startTime"] ?? DateTime.now().toString(),
+      isVerified: item["rideOtpVerified"] ?? false,
+      isPaymentComplete: true,
+    );
+  }
+
+  Widget _shareVehicleCard({
+    required Map<String, dynamic> item,
+    required bool isOwner,
+    required Future<void> Function() refresh,
+  }) {
+    final String personKey = isOwner ? "passenger" : "driver";
+    final String pickupStop = item["pickupStop"] ?? "N/A";
+    final String dropStop = item["dropStop"] ?? "N/A";
+
+    return DriverInfoContainer(
+      refresh: refresh,
+      tripType: "Share Vehicle",
+      name: item[personKey]?["name"] ?? "N/A",
+      phone: item[personKey]?["phoneNumber"] ?? "N/A",
+      image: item[personKey]?["avatar"] ?? "N/A",
+      vehicleName: item["shareVehicle"]?["vehicle"]?["carName"] ?? "N/A",
+      fare: item["totalPrice"]?.toString() ?? "0",
+      startPoint: pickupStop.isEmpty
+          ? "N/A"
+          : "${pickupStop[0].toUpperCase()}${pickupStop.substring(1)}",
+      endPoint: dropStop.isEmpty
+          ? "N/A"
+          : "${dropStop[0].toUpperCase()}${dropStop.substring(1)}",
+      carImage: item["shareVehicle"]?["vehicle"]?["images"]?[0] ?? "N/A",
+      id: item["_id"] ?? "N/A",
+      driverID: isOwner
+          ? item["driver"] ?? "N/A"
+          : item["driver"]?["_id"] ?? "N/A",
+      passengerID: item[personKey]?["userId"],
+      status: item["status"] ?? "N/A",
+      date: item["journeyStartedAt"] ?? "N/A",
+      isVerified: item["bookingOtpVerified"] ?? false,
+      isPaymentComplete: true,
     );
   }
 }
