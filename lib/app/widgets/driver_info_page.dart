@@ -11,6 +11,7 @@ class DriverInfoContainer extends StatelessWidget {
   final String tripType;
   final String carImage;
   final String id;
+  final String? verificationId;
   final String driverID;
   final String? passengerID;
   final String vehicleName;
@@ -42,6 +43,7 @@ class DriverInfoContainer extends StatelessWidget {
     this.date = "N/A",
     this.startTime = "N/A",
     this.id = "N/A",
+    this.verificationId,
     this.driverID = "N/A",
     this.passengerID,
     this.isVerified = false,
@@ -50,7 +52,7 @@ class DriverInfoContainer extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {  
+  Widget build(BuildContext context) {
     return Container(
       margin: EdgeInsets.only(bottom: 20),
       decoration: BoxDecoration(
@@ -186,7 +188,9 @@ class DriverInfoContainer extends StatelessWidget {
                                 const SizedBox(height: 4),
 
                                 Text(
-                                  "Phone : $phone",
+                                  isPaymentComplete
+                                      ? "Phone : $phone"
+                                      : "পেমেন্ট ভেরিফিকেশনের অপেক্ষায়",
                                   style: TextStyle(
                                     fontSize: 15,
                                     color: Colors.grey.shade700,
@@ -250,59 +254,78 @@ class DriverInfoContainer extends StatelessWidget {
                 const SizedBox(height: 20),
 
                 /// BUTTONS
-                if (isPaymentComplete)
-                  Row(
-                    children: [
-                      /// CALL
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            ExternalAppOpenService.call(phone);
-                          },
-                          icon: const Icon(Icons.call),
-                          label: const Text("Call Driver"),
+                Row(
+                  children: [
+                    /// CALL
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          if (!_canContact()) {
+                            _showContactUnavailable();
+                            return;
+                          }
+                          ExternalAppOpenService.call(phone);
+                        },
+                        icon: const Icon(Icons.call),
+                        label: Text(
+                          AppConfig().user.isCarOwner
+                              ? "Call Passenger"
+                              : "Call Driver",
+                        ),
 
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _canContact()
+                              ? Colors.green
+                              : Colors.grey,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
                           ),
                         ),
                       ),
+                    ),
 
-                      const SizedBox(width: 12),
+                    const SizedBox(width: 12),
 
-                      /// MESSAGE
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            Get.toNamed(
-                              Routes.CHAT,
-                              arguments: {
-                                'type': tripType,
-                                'Id': id,
-                                'driverId': driverID,
-                              },
-                            );
-                          },
-                          icon: const Icon(Icons.message),
-                          label: const Text("Message"),
+                    /// MESSAGE
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          if (!_canContact()) {
+                            _showContactUnavailable();
+                            return;
+                          }
+                          Get.toNamed(
+                            Routes.CHAT,
+                            arguments: {
+                              'type': tripType == "Share Vehicle"
+                                  ? "share_vehicle"
+                                  : tripType == "Return"
+                                  ? "return"
+                                  : "ride",
+                              'Id': id,
+                              'driverId': driverID,
+                            },
+                          );
+                        },
+                        icon: const Icon(Icons.message),
+                        label: const Text("Message"),
 
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: _canContact()
+                              ? Colors.green
+                              : Colors.grey,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
                           ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
+                ),
 
                 const SizedBox(height: 10),
 
@@ -329,7 +352,9 @@ class DriverInfoContainer extends StatelessWidget {
                       ),
                     ),
                   ),*/
-                if (AppConfig().user.isCarOwner && !isVerified) ...[
+                if (AppConfig().user.isCarOwner &&
+                    isPaymentComplete &&
+                    !isVerified) ...[
                   Divider(),
                   const SizedBox(height: 10),
                   Text("Verification is required to complete the trip."),
@@ -342,7 +367,6 @@ class DriverInfoContainer extends StatelessWidget {
                   OtpInputWidget(
                     length: 6,
                     onSubmit: (value) async {
-                      if (tripType == "Share Vehicle") {}
                       Map<dynamic, dynamic> response =
                           await ApiService.tripVerifyOtp(
                             tripType: tripType == "Ride"
@@ -350,9 +374,9 @@ class DriverInfoContainer extends StatelessWidget {
                                 : tripType == "Share Vehicle"
                                 ? "share-vehicle"
                                 : "return-trip",
-                            tripId: id,
+                            tripId: verificationId ?? id,
                             otp: value,
-                            passengerID: passengerID
+                            passengerID: passengerID,
                           );
                       Get.snackbar("Verification", response["message"]);
                       if (response["success"]) {
@@ -375,6 +399,15 @@ class DriverInfoContainer extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  bool _canContact() => isPaymentComplete;
+
+  void _showContactUnavailable() {
+    Get.snackbar(
+      "যোগাযোগ বন্ধ",
+      "পেমেন্ট ভেরিফিকেশনের অপেক্ষায় রয়েছে",
     );
   }
 

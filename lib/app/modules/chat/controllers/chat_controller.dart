@@ -34,8 +34,8 @@ class ChatControllerGet extends GetxController {
     id = args['Id'];
     receiver = args['driverId'];
 
-    createChat();
     chatController = core.InMemoryChatController();
+    createChat();
     //_loadDummyMessages();
     textController.addListener(() {
       chatSocket.onTextChanged(
@@ -53,9 +53,6 @@ class ChatControllerGet extends GetxController {
     chatSocket.onStopTyping = () => stopTyping();
     chatSocket.onNewMessage = _onNewMessage;
     chatSocket.onRefreash = () => _refresh();
-
-    ////
-    super.onInit();
   }
 
   @override
@@ -105,6 +102,7 @@ class ChatControllerGet extends GetxController {
     final List<dynamic> messages = data["data"]?["messages"] ?? [];
 
     for (final item in messages) {
+      if (!_messageIds.add(item["_id"])) continue;
       final msg = core.TextMessage(
         id: item["_id"],
         authorId: item["senderId"]["_id"] == AppConfig().user.id ? '1' : '2',
@@ -117,33 +115,22 @@ class ChatControllerGet extends GetxController {
 
   void createChat() async {
     isLoading.value = true;
-    if (await ApiService.createChat(type, id)) {
-      data.value = await ApiService.getChat(type, id);
-      final List<dynamic> messages = data["data"]?["messages"] ?? [];
-
-      for (final item in messages) {
-        final msg = core.TextMessage(
-          id: item["_id"],
-          authorId: item["senderId"]["_id"] == AppConfig().user.id ? '1' : '2',
-          text: item["message"],
-          createdAt: DateTime.parse(item["createdAt"]),
-        );
-        await chatController.insertMessage(msg);
-      }
+    if (await ApiService.createChat(type, id, receiver)) {
+      _refresh();
     } else {
       Get.back();
       Get.snackbar("Error", "Chat Create Failed !");
     }
+    isLoading.value = false;
   }
 
   Future<void> _onNewMessage(Map<String, dynamic> data) async {
-    if (!_messageIds.add(data['_id'])) {
-      return;
-    }
     // Ignore messages from other chats
     if (data['contextType'] != type) return;
 
     if (data['contextId'] != id) return;
+
+    if (!_messageIds.add(data['_id'])) return;
 
     final message = core.TextMessage(
       id: data['_id'],

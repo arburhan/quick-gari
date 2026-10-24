@@ -92,7 +92,9 @@ class TripView extends GetView<WalletController> {
     required String tripType,
     required Future<void> Function() refresh,
   }) {
-    final String personKey = isOwner ? "user" : "driver";
+    final String personKey = isOwner
+        ? (tripType == "Return" ? "passenger" : "user")
+        : "driver";
 
     return DriverInfoContainer(
       refresh: refresh,
@@ -107,12 +109,14 @@ class TripView extends GetView<WalletController> {
       carImage: item["car"]?["features"]?["images"]?[0] ?? "N/A",
       id: item["_id"] ?? "N/A",
       driverID: isOwner
-          ? (item["user"]?["_id"] ?? "N/A")
+          ? (item[tripType == "Return" ? "passenger" : "user"]?["_id"] ?? "N/A")
           : (item["driver"]?["_id"] ?? "N/A"),
       status: item["status"] ?? "N/A",
       date: item["startTime"] ?? DateTime.now().toString(),
-      isVerified: item["rideOtpVerified"] ?? false,
-      isPaymentComplete: true,
+      isVerified:
+          item[tripType == "Return" ? "returnOtpVerified" : "rideOtpVerified"] ==
+          true,
+      isPaymentComplete: item["payment"] == "APPROVED",
     );
   }
 
@@ -121,17 +125,26 @@ class TripView extends GetView<WalletController> {
     required bool isOwner,
     required Future<void> Function() refresh,
   }) {
-    final String personKey = isOwner ? "passenger" : "driver";
+    final Map<String, dynamic> passenger = Map<String, dynamic>.from(
+      item["passenger"] ?? {},
+    );
+    final Map<String, dynamic> shareVehicle = Map<String, dynamic>.from(
+      item["shareVehicle"] ?? {},
+    );
+    final Map<String, dynamic> owner = shareVehicle["carOwner"] is Map
+        ? Map<String, dynamic>.from(shareVehicle["carOwner"])
+        : {"_id": shareVehicle["carOwner"]};
+    final Map<String, dynamic> person = isOwner ? passenger : owner;
     final String pickupStop = item["pickupStop"] ?? "N/A";
     final String dropStop = item["dropStop"] ?? "N/A";
 
     return DriverInfoContainer(
       refresh: refresh,
       tripType: "Share Vehicle",
-      name: item[personKey]?["name"] ?? "N/A",
-      phone: item[personKey]?["phoneNumber"] ?? "N/A",
-      image: item[personKey]?["avatar"] ?? "N/A",
-      vehicleName: item["shareVehicle"]?["vehicle"]?["carName"] ?? "N/A",
+      name: person["name"] ?? "N/A",
+      phone: person["phoneNumber"] ?? "N/A",
+      image: person["avatar"] ?? "N/A",
+      vehicleName: shareVehicle["vehicle"]?["carName"] ?? "N/A",
       fare: item["totalPrice"]?.toString() ?? "0",
       startPoint: pickupStop.isEmpty
           ? "N/A"
@@ -139,16 +152,17 @@ class TripView extends GetView<WalletController> {
       endPoint: dropStop.isEmpty
           ? "N/A"
           : "${dropStop[0].toUpperCase()}${dropStop.substring(1)}",
-      carImage: item["shareVehicle"]?["vehicle"]?["images"]?[0] ?? "N/A",
+      carImage: shareVehicle["vehicle"]?["images"]?[0] ?? "N/A",
       id: item["_id"] ?? "N/A",
+      verificationId: shareVehicle["_id"] ?? "N/A",
       driverID: isOwner
-          ? item["driver"] ?? "N/A"
-          : item["driver"]?["_id"] ?? "N/A",
-      passengerID: item[personKey]?["userId"],
+          ? (passenger["userId"]?.toString() ?? "N/A")
+          : (owner["_id"]?.toString() ?? "N/A"),
+      passengerID: passenger["userId"]?.toString(),
       status: item["status"] ?? "N/A",
       date: item["journeyStartedAt"] ?? "N/A",
-      isVerified: item["bookingOtpVerified"] ?? false,
-      isPaymentComplete: true,
+      isVerified: item["bookingOtpVerified"] == true,
+      isPaymentComplete: item["payment"] == "APPROVED",
     );
   }
 }

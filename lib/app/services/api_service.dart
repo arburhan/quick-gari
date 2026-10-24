@@ -1101,11 +1101,15 @@ class ApiService {
 
   /// Chat
   // Create Chat
-  static Future<bool> createChat(String type, String id) async {
+  static Future<bool> createChat(
+    String type,
+    String id,
+    String driverId,
+  ) async {
     try {
       var url =
           "${Config.baseUrl}${Config.apiVersion}/chat/conversation/$type/$id";
-      var response = await dio.post(url);
+      var response = await dio.post(url, data: {"driverId": driverId});
       return response.statusCode == 201;
     } catch (e) {
       debugPrint("ERROR: $e");
