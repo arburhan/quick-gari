@@ -182,6 +182,21 @@ class NotificationService extends GetxService with WidgetsBindingObserver {
     // Handle Notification Type
     switch (notification.type) {
       case "CHAT_MESSAGE":
+        // API notification has chat info in metadata, FCM has it flat
+        final chat = Map<String, dynamic>.from(
+          notification.payload['metadata'] ?? notification.payload,
+        );
+        if (chat['contextId'] == null) break;
+        Get.toNamed(
+          Routes.CHAT,
+          arguments: {
+            'type': chat['contextType'],
+            'Id': chat['contextId'],
+            'driverId': chat['senderId'],
+            'name': chat['senderName'],
+            'date': chat['tripTime'],
+          },
+        );
         break;
 
       case "RIDE_REQUEST":

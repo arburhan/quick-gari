@@ -12,7 +12,25 @@ class ChatView extends GetView<ChatControllerGet> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Chat")),
+      appBar: AppBar(
+        title: Obx(
+          () => Text(
+            controller.name.value.isEmpty ? "Chat" : controller.name.value,
+          ),
+        ),
+        actions: [
+          Obx(() {
+            final tripTime = DateTime.tryParse(controller.date.value);
+            if (tripTime == null) return const SizedBox();
+            return Padding(
+              padding: const EdgeInsets.only(right: 16),
+              child: Text(
+                DateFormat('MMM dd, hh:mm a').format(tripTime.toLocal()),
+              ),
+            );
+          }),
+        ],
+      ),
       body: Obx(() {
   return Stack(
     children: [

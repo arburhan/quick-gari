@@ -128,7 +128,7 @@ class ShareVehicleController extends GetxController {
 
       /// API CALL HERE
 
-      Map<String,dynamic> res = await ApiService.createShareVehicle(data);
+      Map<String, dynamic> res = await ApiService.createShareVehicle(data);
       if (res["success"]) {
         Get.snackbar(
           "Success",
@@ -165,6 +165,16 @@ class ShareVehicleController extends GetxController {
     } else {
       data.value = await ApiService.getAvShVehicle();
     }
+
+    // Hide trips whose date is over
+    final today = DateUtils.dateOnly(DateTime.now());
+    data.removeWhere(
+      (item) =>
+          DateTime.tryParse(
+            item["journeyDate"] ?? "",
+          )?.toLocal().isBefore(today) ??
+          false,
+    );
 
     isLoading.value = false;
   }

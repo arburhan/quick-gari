@@ -4,13 +4,18 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_chat_core/flutter_chat_core.dart' as core;
 import 'package:get/get.dart';
 import 'package:quick_gari/app/config/app_config.dart';
+import 'package:quick_gari/app/modules/yourtrip/controllers/mytrip_controller.dart';
+import 'package:quick_gari/app/modules/yourtrip/views/mytrip_view.dart';
 import 'package:quick_gari/app/services/api_service.dart';
 import 'package:quick_gari/app/services/chat_socket_service.dart';
+import 'package:quick_gari/app/widgets/driver_info_page.dart';
 
 class ChatControllerGet extends GetxController {
   late String type;
   late String id;
   late String receiver;
+  final name = "".obs;
+  final date = "".obs;
 
   RxBool isLoading = true.obs;
   final _messageIds = <String>{};
@@ -33,6 +38,8 @@ class ChatControllerGet extends GetxController {
     type = args['type'].toString().toLowerCase();
     id = args['Id'];
     receiver = args['driverId'];
+    name.value = args['name'] ?? "";
+    date.value = args['date'] ?? "";
 
     chatController = core.InMemoryChatController();
     createChat();
@@ -61,7 +68,7 @@ class ChatControllerGet extends GetxController {
     chatSocket.onTyping = null;
     chatSocket.onStopTyping = null;
     chatSocket.onNewMessage = null;
-    chatSocket.onRefreash = null; 
+    chatSocket.onRefreash = null;
 
     super.onClose();
   }
@@ -92,7 +99,7 @@ class ChatControllerGet extends GetxController {
       return const core.User(id: "1", name: "Me");
     }
 
-    return const core.User(id: "2", name: "John Doe");
+    return core.User(id: "2", name: name.value);
   }
 
   // Api
@@ -113,9 +120,48 @@ class ChatControllerGet extends GetxController {
     }
   }
 
+  bool _isMissing(String value) => value.isEmpty || value == "N/A";
+
+  // From notification name/date may not come, take them like 'Your Trip'
+  Future<void> _loadTripInfo() async {
+    final trips = WalletController();
+    await trips.fetchData();
+    final isOwner = AppConfig().user.isCarOwner;
+
+    DriverInfoContainer? card;
+    if (type == "share_vehicle") {
+      final item = trips.dataSVehicle.firstWhereOrNull((e) => e["_id"] == id);
+      if (item != null) {
+        card = TripView.shareVehicleCard(
+          item: item,
+          isOwner: isOwner,
+          refresh: trips.fetchData,
+        );
+      }
+    } else {
+      final list = type == "return" ? trips.dataReturn : trips.dataRide;
+      final item = list.firstWhereOrNull((e) => e["_id"] == id);
+      if (item != null) {
+        card = TripView.rideCard(
+          item: item,
+          isOwner: isOwner,
+          tripType: type == "return" ? "Return" : "Ride",
+          refresh: trips.fetchData,
+        );
+      }
+    }
+    if (card == null) return;
+
+    if (_isMissing(name.value)) name.value = card.name;
+    if (_isMissing(date.value)) date.value = card.date;
+  }
+
   void createChat() async {
     isLoading.value = true;
     if (await ApiService.createChat(type, id, receiver)) {
+      if (_isMissing(name.value) || _isMissing(date.value)) {
+        await _loadTripInfo();
+      }
       _refresh();
     } else {
       Get.back();

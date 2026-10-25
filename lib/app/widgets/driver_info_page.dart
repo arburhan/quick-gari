@@ -306,6 +306,8 @@ class DriverInfoContainer extends StatelessWidget {
                                   : "ride",
                               'Id': id,
                               'driverId': driverID,
+                              'name': name,
+                              'date': date,
                             },
                           );
                         },
@@ -405,10 +407,7 @@ class DriverInfoContainer extends StatelessWidget {
   bool _canContact() => isPaymentComplete;
 
   void _showContactUnavailable() {
-    Get.snackbar(
-      "যোগাযোগ বন্ধ",
-      "পেমেন্ট ভেরিফিকেশনের অপেক্ষায় রয়েছে",
-    );
+    Get.snackbar("যোগাযোগ বন্ধ", "পেমেন্ট ভেরিফিকেশনের অপেক্ষায় রয়েছে");
   }
 
   Widget buildInfoRow({

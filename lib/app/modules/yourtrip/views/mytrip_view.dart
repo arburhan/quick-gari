@@ -20,14 +20,22 @@ class TripView extends GetView<WalletController> {
         child: RefreshIndicator(
           onRefresh: controller.fetchData,
           child: Obx(() {
+            final today = DateUtils.dateOnly(DateTime.now());
+            bool isActive(Map<String, dynamic> item, String dateKey) =>
+                item["payment"] == "APPROVED" &&
+                !(DateTime.tryParse(
+                      item[dateKey] ?? "",
+                    )?.toLocal().isBefore(today) ??
+                    false);
+
             final rides = controller.dataRide
-                .where((item) => item["payment"] == "APPROVED")
+                .where((item) => isActive(item, "startTime"))
                 .toList();
             final returns = controller.dataReturn
-                .where((item) => item["payment"] == "APPROVED")
+                .where((item) => isActive(item, "startTime"))
                 .toList();
             final shareVehicles = controller.dataSVehicle
-                .where((item) => item["payment"] == "APPROVED")
+                .where((item) => isActive(item, "journeyStartedAt"))
                 .toList();
             final int itemCount =
                 rides.length + returns.length + shareVehicles.length;
@@ -53,7 +61,7 @@ class TripView extends GetView<WalletController> {
               itemBuilder: (context, index) {
                 if (index < rides.length) {
                   final item = rides[index];
-                  return _rideCard(
+                  return rideCard(
                     item: item,
                     isOwner: isOwner,
                     tripType: "Ride",
@@ -63,7 +71,7 @@ class TripView extends GetView<WalletController> {
 
                 if (index < rides.length + returns.length) {
                   final item = returns[index - rides.length];
-                  return _rideCard(
+                  return rideCard(
                     item: item,
                     isOwner: isOwner,
                     tripType: "Return",
@@ -73,7 +81,7 @@ class TripView extends GetView<WalletController> {
 
                 final item =
                     shareVehicles[index - rides.length - returns.length];
-                return _shareVehicleCard(
+                return shareVehicleCard(
                   item: item,
                   isOwner: isOwner,
                   refresh: controller.fetchData,
@@ -86,7 +94,7 @@ class TripView extends GetView<WalletController> {
     );
   }
 
-  Widget _rideCard({
+  static DriverInfoContainer rideCard({
     required Map<String, dynamic> item,
     required bool isOwner,
     required String tripType,
@@ -95,22 +103,24 @@ class TripView extends GetView<WalletController> {
     final String personKey = isOwner
         ? (tripType == "Return" ? "passenger" : "user")
         : "driver";
+    // Not populated person comes as id string
+    final Map<String, dynamic> person = item[personKey] is Map
+        ? Map<String, dynamic>.from(item[personKey])
+        : {"_id": item[personKey]};
 
     return DriverInfoContainer(
       refresh: refresh,
       tripType: tripType,
-      name: item[personKey]?["name"] ?? "N/A",
-      phone: item[personKey]?["phoneNumber"] ?? "N/A",
-      image: item[personKey]?["avatar"] ?? "N/A",
+      name: person["name"] ?? "N/A",
+      phone: person["phoneNumber"] ?? "N/A",
+      image: person["avatar"] ?? "N/A",
       vehicleName: item["car"]?["carName"] ?? "N/A",
       fare: item["fare"]?.toString() ?? "0",
       startPoint: item["startLocation"] ?? "N/A",
       endPoint: item["endLocation"] ?? "N/A",
       carImage: item["car"]?["features"]?["images"]?[0] ?? "N/A",
       id: item["_id"] ?? "N/A",
-      driverID: isOwner
-          ? (item[tripType == "Return" ? "passenger" : "user"]?["_id"] ?? "N/A")
-          : (item["driver"]?["_id"] ?? "N/A"),
+      driverID: person["_id"]?.toString() ?? "N/A",
       status: item["status"] ?? "N/A",
       date: item["startTime"] ?? DateTime.now().toString(),
       isVerified:
@@ -120,7 +130,7 @@ class TripView extends GetView<WalletController> {
     );
   }
 
-  Widget _shareVehicleCard({
+  static DriverInfoContainer shareVehicleCard({
     required Map<String, dynamic> item,
     required bool isOwner,
     required Future<void> Function() refresh,
@@ -133,7 +143,10 @@ class TripView extends GetView<WalletController> {
     );
     final Map<String, dynamic> owner = shareVehicle["carOwner"] is Map
         ? Map<String, dynamic>.from(shareVehicle["carOwner"])
-        : {"_id": shareVehicle["carOwner"]};
+        : {
+            "_id": shareVehicle["carOwner"],
+            "name": shareVehicle["vehicle"]?["driverName"],
+          };
     final Map<String, dynamic> person = isOwner ? passenger : owner;
     final String pickupStop = item["pickupStop"] ?? "N/A";
     final String dropStop = item["dropStop"] ?? "N/A";

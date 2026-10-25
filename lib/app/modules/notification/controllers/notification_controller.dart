@@ -13,7 +13,7 @@ class NotificationController extends GetxController {
   int get unreadCount => notifications.where((e) => !e.isRead).length;
 
   List<String> notificationType = [
-    //"CHAT_MESSAGE",
+    "CHAT_MESSAGE",
     "RIDE_REQUEST",
     //"PAYMENT_SUBMITTED",
     //"CAR_REGISTRATION",
