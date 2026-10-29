@@ -331,6 +331,34 @@ class ApiService {
     }
   }
 
+  // Driver: cash received confirm
+  static Future<Map> confirmCash(Map<String, dynamic> body) async {
+    try {
+      var url = "${Config.baseUrl}${Config.apiVersion}/payment/confirm-cash";
+      var response = await dio.post(url, data: body);
+      return response.data;
+    } on DioException catch (e) {
+      return e.response?.data ?? {};
+    } catch (e) {
+      debugPrint("ERROR: $e");
+      return {'success': false};
+    }
+  }
+
+  // Delete ride / share vehicle (not possible after booking)
+  static Future<Map> deleteTrip(String api, String id) async {
+    try {
+      var url = "${Config.baseUrl}${Config.apiVersion}$api/$id";
+      var response = await dio.delete(url);
+      return response.data;
+    } on DioException catch (e) {
+      return e.response?.data ?? {};
+    } catch (e) {
+      debugPrint("ERROR: $e");
+      return {'success': false};
+    }
+  }
+
   // sent reset password otp
   static Future<bool> sendResetOTP(String email) async {
     try {

@@ -69,7 +69,13 @@ class RideView extends GetView<RideController> {
                           itemBuilder: (context, index) {
                             final data = controller.filteredList[index];
 
-                            return vehicleCard(data, refresh);
+                            return vehicleCard(
+                              data,
+                              refresh,
+                              onDelete: AppConfig().user.isCarOwner
+                                  ? null
+                                  : () => controller.deleteRide(data["_id"]),
+                            );
                           },
                         ),
                       ),
@@ -82,7 +88,11 @@ class RideView extends GetView<RideController> {
   }
 }
 
-Widget vehicleCard(Map<String, dynamic> data, void Function() refresh) {
+Widget vehicleCard(
+  Map<String, dynamic> data,
+  void Function() refresh, {
+  VoidCallback? onDelete,
+}) {
   String startPT = data["startLocation"] ?? "--Error--";
   String endPT = data["endLocation"] ?? "--Error--";
   String date = DateFormat("dd-MM-yyyy   hh:mm a").format(
@@ -112,12 +122,23 @@ Widget vehicleCard(Map<String, dynamic> data, void Function() refresh) {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        /// Starting Area
-        _infoRow(
-          icon: Icons.circle,
-          iconColor: Colors.green,
-          title: "Starting Area",
-          value: startPT,
+        /// Starting Area + Delete
+        Row(
+          children: [
+            Expanded(
+              child: _infoRow(
+                icon: Icons.circle,
+                iconColor: Colors.green,
+                title: "Starting Area",
+                value: startPT,
+              ),
+            ),
+            if (onDelete != null)
+              IconButton(
+                onPressed: onDelete,
+                icon: const Icon(Icons.delete_outline, color: Colors.red),
+              ),
+          ],
         ),
 
         const SizedBox(height: 8),

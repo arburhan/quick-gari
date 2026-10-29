@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
+import 'package:quick_gari/app/config/app_config.dart';
 import 'package:quick_gari/app/modules/share_vehicle/views/select_car.dart';
 
 import '../controllers/share_vehicle_controller.dart';
@@ -46,6 +47,9 @@ class ShareUser extends GetView<ShareVehicleController> {
                     seats: data["availableSeats"].toString(),
                     goto: () =>
                         Get.to(() => SelectCar(data: controller.data[index])),
+                    onDelete: AppConfig().user.isCarOwner
+                        ? () => controller.deleteShareVehicle(data["_id"])
+                        : null,
                   );
                 },
               ),
@@ -60,6 +64,7 @@ class ShareUser extends GetView<ShareVehicleController> {
     required List stops,
     required String seats,
     required VoidCallback goto,
+    VoidCallback? onDelete,
   }) {
     return Container(
       padding: const EdgeInsets.all(12),
@@ -78,12 +83,23 @@ class ShareUser extends GetView<ShareVehicleController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            startTime,
-            style: const TextStyle(
-              fontWeight: FontWeight.w600,
-              color: Colors.black54,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  startTime,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black54,
+                  ),
+                ),
+              ),
+              if (onDelete != null)
+                IconButton(
+                  onPressed: onDelete,
+                  icon: const Icon(Icons.delete_outline, color: Colors.red),
+                ),
+            ],
           ),
           const SizedBox(height: 10),
 

@@ -26,6 +26,7 @@ class DriverInfoContainer extends StatelessWidget {
   final String startTime;
   final bool isVerified;
   final bool isPaymentComplete;
+  final bool isCash;
   final Function refresh;
 
   const DriverInfoContainer({
@@ -48,6 +49,7 @@ class DriverInfoContainer extends StatelessWidget {
     this.passengerID,
     this.isVerified = false,
     this.isPaymentComplete = false,
+    this.isCash = false,
     required this.refresh,
   });
 
@@ -188,7 +190,7 @@ class DriverInfoContainer extends StatelessWidget {
                                 const SizedBox(height: 4),
 
                                 Text(
-                                  isPaymentComplete
+                                  _canContact()
                                       ? "Phone : $phone"
                                       : "পেমেন্ট ভেরিফিকেশনের অপেক্ষায়",
                                   style: TextStyle(
@@ -196,6 +198,29 @@ class DriverInfoContainer extends StatelessWidget {
                                     color: Colors.grey.shade700,
                                   ),
                                 ),
+
+                                /// CASH NOT PAID TAG
+                                if (isCash && !isPaymentComplete) ...[
+                                  const SizedBox(height: 6),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: Colors.red.shade50,
+                                      borderRadius: BorderRadius.circular(20),
+                                    ),
+                                    child: Text(
+                                      "নগদ ক্যাশ - ইউজার টাকা পে করেনি",
+                                      style: TextStyle(
+                                        fontSize: 13,
+                                        color: Colors.red.shade700,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),
@@ -354,6 +379,33 @@ class DriverInfoContainer extends StatelessWidget {
                       ),
                     ),
                   ),*/
+                /// DRIVER: CASH RECEIVED CONFIRM
+                if (AppConfig().user.isCarOwner &&
+                    isCash &&
+                    !isPaymentComplete) ...[
+                  Divider(),
+                  const SizedBox(height: 10),
+                  Text(
+                    "টাকা পেলে কনফার্ম করুন, ইউজারের ইমেইলে OTP যাবে।",
+                  ),
+                  const SizedBox(height: 10),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton.icon(
+                      onPressed: () => _confirmCash(context),
+                      icon: const Icon(Icons.payments),
+                      label: const Text("টাকা পেয়েছি"),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.green,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 if (AppConfig().user.isCarOwner &&
                     isPaymentComplete &&
                     !isVerified) ...[
@@ -404,7 +456,41 @@ class DriverInfoContainer extends StatelessWidget {
     );
   }
 
-  bool _canContact() => isPaymentComplete;
+  // Cash e dekha kore taka dite hoy, tai age thekei jogajog
+  bool _canContact() => isPaymentComplete || isCash;
+
+  void _confirmCash(BuildContext context) async {
+    final bool? ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("টাকা পেয়েছেন?"),
+        content: const Text("আপনি কি ইউজারের কাছ থেকে নগদ টাকা পেয়েছেন?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text("না"),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text("হ্যাঁ, পেয়েছি"),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    final Map response = await ApiService.confirmCash({
+      tripType == "Ride"
+          ? "rideId"
+          : tripType == "Share Vehicle"
+          ? "shareVehicleBookingId"
+          : "returnId": id,
+    });
+    Get.snackbar("Cash", response["message"]?.toString() ?? "Failed");
+    if (response["success"] == true) {
+      refresh();
+    }
+  }
 
   void _showContactUnavailable() {
     Get.snackbar("যোগাযোগ বন্ধ", "পেমেন্ট ভেরিফিকেশনের অপেক্ষায় রয়েছে");

@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:quick_gari/app/config/app_config.dart';
 import 'package:quick_gari/app/routes/app_pages.dart';
 import 'package:quick_gari/app/services/api_service.dart';
+import 'package:quick_gari/app/utils/api_config.dart';
 
 class ShareVehicleController extends GetxController {
   @override
@@ -153,6 +154,22 @@ class ShareVehicleController extends GetxController {
       isLoading.value = false;
       //resetData();
     }
+  }
+
+  // Delete (booking/payment hoye gele server delete korte dibe na)
+  void deleteShareVehicle(String id) {
+    Get.defaultDialog(
+      title: "Delete",
+      middleText: "আপনি কি এই Share Vehicle ডিলিট করতে চান?",
+      textCancel: "না",
+      textConfirm: "হ্যাঁ",
+      onConfirm: () async {
+        Get.back();
+        final Map res = await ApiService.deleteTrip(Config.shareVehicleAPI, id);
+        Get.snackbar("Delete", res["message"]?.toString() ?? "Failed");
+        if (res["success"] == true) fetchData();
+      },
+    );
   }
 
   // Avai;able

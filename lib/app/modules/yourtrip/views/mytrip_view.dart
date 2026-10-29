@@ -22,7 +22,9 @@ class TripView extends GetView<WalletController> {
           child: Obx(() {
             final today = DateUtils.dateOnly(DateTime.now());
             bool isActive(Map<String, dynamic> item, String dateKey) =>
-                item["payment"] == "APPROVED" &&
+                // Cash booking approve er age o dekhabe
+                (item["payment"] == "APPROVED" ||
+                    item["paymentMethod"] == "cash") &&
                 !(DateTime.tryParse(
                       item[dateKey] ?? "",
                     )?.toLocal().isBefore(today) ??
@@ -127,6 +129,7 @@ class TripView extends GetView<WalletController> {
           item[tripType == "Return" ? "returnOtpVerified" : "rideOtpVerified"] ==
           true,
       isPaymentComplete: item["payment"] == "APPROVED",
+      isCash: item["paymentMethod"] == "cash",
     );
   }
 
@@ -176,6 +179,7 @@ class TripView extends GetView<WalletController> {
       date: item["journeyStartedAt"] ?? "N/A",
       isVerified: item["bookingOtpVerified"] == true,
       isPaymentComplete: item["payment"] == "APPROVED",
+      isCash: item["paymentMethod"] == "cash",
     );
   }
 }
