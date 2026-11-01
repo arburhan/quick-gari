@@ -161,6 +161,18 @@ Widget vehicleCard(
           value: date,
         ),
 
+        const SizedBox(height: 8),
+
+        /// Trip Type
+        _infoRow(
+          icon: Icons.swap_horiz,
+          iconColor: Colors.blue,
+          title: "Trip Type",
+          value: data["tripType"] == "ROUND_TRIP"
+              ? "আপ-ডাউন (অপেক্ষা ${data["waitingHours"]} ঘণ্টা)"
+              : "শুধু পৌঁছে দেবে",
+        ),
+
         const SizedBox(height: 16),
 
         /// Button
@@ -250,6 +262,9 @@ showEditableAddressSheet(
   if (amount > 0) fareCtrl.text = amount.toString();
   DateTime selectedDate = DateTime.now();
   TimeOfDay selectedTime = TimeOfDay.fromDateTime(DateTime.now());
+  // Shudhu pouche dibe naki opekkha kore up-down korbe
+  bool isRoundTrip = false;
+  int waitingHours = 1;
 
   bool isLoading = false;
 
@@ -371,6 +386,55 @@ showEditableAddressSheet(
                   },
                 ),
 
+              /// Trip Type
+              if (!readonly) ...[
+                const SizedBox(height: 12),
+                StatefulBuilder(
+                  builder: (context, setState) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Wrap(
+                          spacing: 8,
+                          children: [
+                            ChoiceChip(
+                              label: const Text("শুধু পৌঁছে দেবে"),
+                              selected: !isRoundTrip,
+                              onSelected: (_) =>
+                                  setState(() => isRoundTrip = false),
+                            ),
+                            ChoiceChip(
+                              label: const Text("আপ-ডাউন করবে"),
+                              selected: isRoundTrip,
+                              onSelected: (_) =>
+                                  setState(() => isRoundTrip = true),
+                            ),
+                          ],
+                        ),
+                        if (isRoundTrip)
+                          Row(
+                            children: [
+                              const Text("অপেক্ষার সময়: "),
+                              DropdownButton<int>(
+                                value: waitingHours,
+                                items: [
+                                  for (int h = 1; h <= 24; h++)
+                                    DropdownMenuItem(
+                                      value: h,
+                                      child: Text("$h ঘণ্টা"),
+                                    ),
+                                ],
+                                onChanged: (h) =>
+                                    setState(() => waitingHours = h ?? 1),
+                              ),
+                            ],
+                          ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+
               if (readonly)
                 EditableField(
                   icon: Icons.money,
@@ -426,6 +490,10 @@ showEditableAddressSheet(
                                 "startTime": combinedDateTime
                                     .toUtc()
                                     .toIso8601String(),
+                                "tripType": isRoundTrip
+                                    ? "ROUND_TRIP"
+                                    : "ONE_WAY",
+                                if (isRoundTrip) "waitingHours": waitingHours,
                               };
 
                               try {
