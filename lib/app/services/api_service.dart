@@ -345,6 +345,37 @@ class ApiService {
     }
   }
 
+  // Driver: due service charge of cash trips
+  static Future<Map> getDueCharge() async {
+    try {
+      var url = "${Config.baseUrl}${Config.apiVersion}/payment/due-charge";
+      var response = await dio.get(url);
+      return response.data;
+    } on DioException catch (e) {
+      return e.response?.data ?? {};
+    } catch (e) {
+      debugPrint("ERROR: $e");
+      return {'success': false};
+    }
+  }
+
+  // Driver: pay due service charge to admin
+  static Future<Map> payDueCharge(String transactionId) async {
+    try {
+      var url = "${Config.baseUrl}${Config.apiVersion}/payment/due-charge/pay";
+      var response = await dio.post(
+        url,
+        data: {"transactionId": transactionId},
+      );
+      return response.data;
+    } on DioException catch (e) {
+      return e.response?.data ?? {};
+    } catch (e) {
+      debugPrint("ERROR: $e");
+      return {'success': false};
+    }
+  }
+
   // Delete ride / share vehicle (not possible after booking)
   static Future<Map> deleteTrip(String api, String id) async {
     try {

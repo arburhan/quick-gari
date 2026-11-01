@@ -3,6 +3,7 @@ import 'package:get/get.dart';
 import 'package:quick_gari/app/config/app_config.dart';
 import 'package:quick_gari/app/modules/navbar/controllers/navbar_controller.dart';
 import 'package:quick_gari/app/routes/app_pages.dart';
+import 'package:quick_gari/app/widgets/due_charge_view.dart';
 
 class MenuView extends GetView<NavbarController> {
   const MenuView({super.key});
@@ -89,6 +90,17 @@ class MenuView extends GetView<NavbarController> {
                 Icons.car_rental,
                 "My Vehicle",
                 route: Routes.MY_VEHICLE,
+              ),
+
+            // Cash trip er charge admin ke pay
+            if (AppConfig().user.isCarOwner)
+              ListTile(
+                leading: const Icon(Icons.receipt_long, size: 22),
+                title: const Text("Due Charge", style: TextStyle(fontSize: 16)),
+                onTap: () {
+                  Get.to(() => const DueChargeView());
+                  controller.closeDrawer();
+                },
               ),
 
             //_menuItem(Icons.report_problem_outlined, "Complain"),
