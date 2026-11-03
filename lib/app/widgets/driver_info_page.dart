@@ -192,7 +192,7 @@ class DriverInfoContainer extends StatelessWidget {
                                 Text(
                                   _canContact()
                                       ? "Phone : $phone"
-                                      : "পেমেন্ট ভেরিফিকেশনের অপেক্ষায়",
+                                      : "Waiting for payment verification",
                                   style: TextStyle(
                                     fontSize: 15,
                                     color: Colors.grey.shade700,
@@ -212,7 +212,7 @@ class DriverInfoContainer extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(20),
                                     ),
                                     child: Text(
-                                      "নগদ ক্যাশ - ইউজার টাকা পে করেনি",
+                                      "Cash - User has not paid yet",
                                       style: TextStyle(
                                         fontSize: 13,
                                         color: Colors.red.shade700,
@@ -386,7 +386,7 @@ class DriverInfoContainer extends StatelessWidget {
                   Divider(),
                   const SizedBox(height: 10),
                   Text(
-                    "টাকা পেলে কনফার্ম করুন, ইউজারের ইমেইলে OTP যাবে।",
+                    "Confirm after receiving the money. The OTP will be sent to the user's email.",
                   ),
                   const SizedBox(height: 10),
                   SizedBox(
@@ -394,7 +394,7 @@ class DriverInfoContainer extends StatelessWidget {
                     child: ElevatedButton.icon(
                       onPressed: () => _confirmCash(context),
                       icon: const Icon(Icons.payments),
-                      label: const Text("টাকা পেয়েছি"),
+                      label: const Text("Money Received"),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.green,
                         foregroundColor: Colors.white,
@@ -463,16 +463,16 @@ class DriverInfoContainer extends StatelessWidget {
     final bool? ok = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text("টাকা পেয়েছেন?"),
-        content: const Text("আপনি কি ইউজারের কাছ থেকে নগদ টাকা পেয়েছেন?"),
+        title: const Text("Money Received?"),
+        content: const Text("Have you received the cash from the user?"),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text("না"),
+            child: const Text("No"),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text("হ্যাঁ, পেয়েছি"),
+            child: const Text("Yes, Received"),
           ),
         ],
       ),
@@ -493,7 +493,7 @@ class DriverInfoContainer extends StatelessWidget {
   }
 
   void _showContactUnavailable() {
-    Get.snackbar("যোগাযোগ বন্ধ", "পেমেন্ট ভেরিফিকেশনের অপেক্ষায় রয়েছে");
+    Get.snackbar("Contact Unavailable", "Payment is waiting for verification");
   }
 
   Widget buildInfoRow({

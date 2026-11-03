@@ -169,8 +169,8 @@ Widget vehicleCard(
           iconColor: Colors.blue,
           title: "Trip Type",
           value: data["tripType"] == "ROUND_TRIP"
-              ? "আপ-ডাউন (অপেক্ষা ${data["waitingHours"]} ঘণ্টা)"
-              : "শুধু পৌঁছে দেবে",
+              ? "Round Trip (Waiting ${data["waitingHours"]} hours)"
+              : "One Way",
         ),
 
         const SizedBox(height: 16),
@@ -398,13 +398,13 @@ showEditableAddressSheet(
                           spacing: 8,
                           children: [
                             ChoiceChip(
-                              label: const Text("শুধু পৌঁছে দেবে"),
+                              label: const Text("One Way"),
                               selected: !isRoundTrip,
                               onSelected: (_) =>
                                   setState(() => isRoundTrip = false),
                             ),
                             ChoiceChip(
-                              label: const Text("আপ-ডাউন করবে"),
+                              label: const Text("Round Trip"),
                               selected: isRoundTrip,
                               onSelected: (_) =>
                                   setState(() => isRoundTrip = true),
@@ -414,14 +414,14 @@ showEditableAddressSheet(
                         if (isRoundTrip)
                           Row(
                             children: [
-                              const Text("অপেক্ষার সময়: "),
+                              const Text("Waiting Time: "),
                               DropdownButton<int>(
                                 value: waitingHours,
                                 items: [
                                   for (int h = 1; h <= 24; h++)
                                     DropdownMenuItem(
                                       value: h,
-                                      child: Text("$h ঘণ্টা"),
+                                      child: Text("$h hours"),
                                     ),
                                 ],
                                 onChanged: (h) =>

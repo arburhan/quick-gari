@@ -160,9 +160,9 @@ class ShareVehicleController extends GetxController {
   void deleteShareVehicle(String id) {
     Get.defaultDialog(
       title: "Delete",
-      middleText: "আপনি কি এই Share Vehicle ডিলিট করতে চান?",
-      textCancel: "না",
-      textConfirm: "হ্যাঁ",
+      middleText: "Do you want to delete this Share Vehicle?",
+      textCancel: "No",
+      textConfirm: "Yes",
       onConfirm: () async {
         Get.back();
         final Map res = await ApiService.deleteTrip(Config.shareVehicleAPI, id);

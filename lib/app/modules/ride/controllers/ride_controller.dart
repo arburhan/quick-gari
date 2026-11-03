@@ -38,9 +38,9 @@ class RideController extends GetxController {
   void deleteRide(String id) {
     Get.defaultDialog(
       title: "Delete",
-      middleText: "আপনি কি এই রাইড রিকোয়েস্ট ডিলিট করতে চান?",
-      textCancel: "না",
-      textConfirm: "হ্যাঁ",
+      middleText: "Do you want to delete this ride request?",
+      textCancel: "No",
+      textConfirm: "Yes",
       onConfirm: () async {
         Get.back();
         final Map res = await ApiService.deleteTrip(Config.rideAPI, id);

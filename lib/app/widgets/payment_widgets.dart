@@ -104,9 +104,9 @@ class _PaymentViewState extends State<PaymentView> {
           child: Column(
             children: [
               /// Payment Method
-              _methodOption("অনলাইন পেমেন্ট", Icons.phone_android, "bkash"),
+              _methodOption("Online Payment", Icons.phone_android, "bkash"),
               const SizedBox(height: 12),
-              _methodOption("নগদ ক্যাশ", Icons.payments, "cash"),
+              _methodOption("Cash", Icons.payments, "cash"),
               const SizedBox(height: 25),
 
               /// Cash Info
@@ -131,7 +131,7 @@ class _PaymentViewState extends State<PaymentView> {
                       ),
                       const Divider(height: 30),
                       const Text(
-                        "ড্রাইভারকে নগদ টাকা দিন। ড্রাইভার টাকা পাওয়া কনফার্ম করলে আপনার ইমেইলে OTP যাবে।",
+                        "Pay the driver in cash. Once the driver confirms receiving it, the OTP will be sent to your email.",
                         style: TextStyle(fontSize: 16),
                       ),
                     ],

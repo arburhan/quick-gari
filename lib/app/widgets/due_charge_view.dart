@@ -88,7 +88,7 @@ class _DueChargeViewState extends State<DueChargeView> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const Text(
-                          "মোট বাকি চার্জ",
+                          "Total Due Charge",
                           style: TextStyle(fontSize: 16),
                         ),
                         const SizedBox(height: 6),
@@ -103,7 +103,7 @@ class _DueChargeViewState extends State<DueChargeView> {
                         if (total > 0) ...[
                           const SizedBox(height: 8),
                           const Text(
-                            "চার্জ পরিশোধ না করা পর্যন্ত নতুন Share Vehicle/Return পোস্ট, রাইড প্রপোজাল বা বুকিং করা যাবে না।",
+                            "Until the charge is paid, you cannot post a new Share Vehicle/Return, send ride proposals or make bookings.",
                             style: TextStyle(fontSize: 14),
                           ),
                         ],
@@ -120,7 +120,7 @@ class _DueChargeViewState extends State<DueChargeView> {
                     if (isPending)
                       _card(
                         child: const Text(
-                          "আপনার পেমেন্ট এডমিনের ভেরিফিকেশনের অপেক্ষায় রয়েছে।",
+                          "Your payment is waiting for admin verification.",
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
