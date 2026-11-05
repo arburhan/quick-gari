@@ -1,4 +1,6 @@
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
+import 'package:quick_gari/app/config/app_config.dart';
 
 import '../modules/about_us/bindings/about_us_binding.dart';
 import '../modules/about_us/views/about_us_view.dart';
@@ -57,6 +59,7 @@ class AppPages {
       name: _Paths.NAVBAR,
       page: () => const NavbarView(),
       binding: NavbarBinding(),
+      middlewares: [_UserLoadedMiddleware()],
     ),
     GetPage(
       name: _Paths.RIDE,
@@ -144,4 +147,13 @@ class AppPages {
       binding: ChatBinding(),
     ),
   ];
+}
+
+/// User not loaded (web refresh, cold start from a notification)
+/// -> go to splash, it loads the user and comes back to navbar
+class _UserLoadedMiddleware extends GetMiddleware {
+  @override
+  RouteSettings? redirect(String? route) => AppConfig().user.id == "--ID--"
+      ? const RouteSettings(name: Routes.AUTH)
+      : null;
 }

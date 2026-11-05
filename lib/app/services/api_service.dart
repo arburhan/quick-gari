@@ -10,9 +10,10 @@ import 'package:quick_gari/app/utils/api_config.dart';
 import 'package:quick_gari/app/utils/dio_logger.dart';
 import 'package:quick_gari/app/services/hive_service.dart';
 
-bool firstTry = false, secondTry = false;
-
 class ApiService {
+  // Shared refresh, so parallel 401s refresh the token only once
+  static Future<bool>? _refreshing;
+
   // ==========================================
   // 1. DIO INITIALIZATION & INTERCEPTOR SETUP
   // ==========================================
@@ -66,13 +67,13 @@ class ApiService {
             onError: (DioException error, handler) async {
               final is401 = error.response?.statusCode == 401;
 
-              if (is401 && !secondTry) {
-                if (firstTry) {
-                  secondTry = true;
-                } else {
-                  firstTry = true;
-                }
-                final refreshed = await ApiService.refreshToken();
+              // No refresh for login/refresh requests (avoids a loop)
+              if (is401 &&
+                  error.requestOptions.extra['requiresAuth'] != false) {
+                final refreshed = await (ApiService._refreshing ??=
+                    ApiService.refreshToken().whenComplete(
+                      () => ApiService._refreshing = null,
+                    ));
                 if (refreshed) {
                   final token = await HiveService.getToken();
 

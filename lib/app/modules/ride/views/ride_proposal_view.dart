@@ -43,6 +43,8 @@ class RideProposalView extends StatelessWidget {
         builder: (_) {
           return controller.isLoading
               ? Center(child: CircularProgressIndicator(color: Colors.green))
+              : controller.dataList.isEmpty
+              ? const Center(child: Text("This ride is no longer available"))
               : (controller.dataList["proposals"] == null ||
                     controller.dataList["proposals"].isEmpty)
               ? isFromNotification ? expiredCard(controller.mainList) : Center(child: Text("Please wait , Driver will respond shortly"))

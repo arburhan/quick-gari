@@ -1,4 +1,5 @@
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_advanced_drawer/flutter_advanced_drawer.dart';
 import 'package:get/get.dart';
@@ -15,8 +16,6 @@ class NavbarController extends GetxController {
 
   int get currentIndex => _currentIndex.value;
 
-  final FirebaseMessaging _fcm = FirebaseMessaging.instance;
-
   final ChatSocketService _chatSocket = Get.find<ChatSocketService>();
   final NotificationService _notificationService =
       Get.find<NotificationService>();
@@ -29,15 +28,18 @@ class NavbarController extends GetxController {
     };
     _chatSocket.init();
     await _notificationService.initialize();
-    await ApiService.patchFCM(await _fcm.getToken());
+    if (!kIsWeb) {
+      await ApiService.patchFCM(await FirebaseMessaging.instance.getToken());
+    }
   }
 
   @override
   void onReady() async {
     super.onReady();
+    if (kIsWeb) return;
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      final message = await _fcm.getInitialMessage();
+      final message = await FirebaseMessaging.instance.getInitialMessage();
       if (message == null) {
         return;
       }
@@ -52,7 +54,9 @@ class NavbarController extends GetxController {
     _chatSocket.unInit();
     await _notificationService.unInit();
 
-    await ApiService.deleteFCM(await _fcm.getToken());
+    if (!kIsWeb) {
+      await ApiService.deleteFCM(await FirebaseMessaging.instance.getToken());
+    }
 
     await HiveService.clear();
   }

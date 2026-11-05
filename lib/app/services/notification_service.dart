@@ -199,13 +199,8 @@ class NotificationService extends GetxService with WidgetsBindingObserver {
         );
         break;
 
-      case "RIDE_REQUEST":
-        Get.to(
-          () => RideProposalView(
-            id: notification.payload['rideId'],
-            isFromNotification: true,
-          ),
-        );
+      case "RIDE_REQUEST": // Driver
+        Get.toNamed(Routes.RIDE);
         break;
 
       case "PAYMENT_SUBMITTED": // Admin
@@ -215,6 +210,7 @@ class NotificationService extends GetxService with WidgetsBindingObserver {
         break;
 
       case "CAR_REGISTRATION_APPROVED":
+        await ApiService.getUser(); // Now a car owner
         Get.toNamed(Routes.MY_VEHICLE);
         break;
 
@@ -240,26 +236,16 @@ class NotificationService extends GetxService with WidgetsBindingObserver {
         );
         break;
 
-      case "PROPOSAL_ACCEPTED":
-        Get.to(
-          () => RideProposalView(
-            id: notification.payload['rideId'],
-            proposalID: notification.payload['proposalID'],
-            isFromNotification: true,
-          ),
-        );
+      case "PROPOSAL_ACCEPTED": // Driver
+        navController.currentIndex = 2;
+        Get.until((route) => route.settings.name == Routes.NAVBAR);
         break;
 
       case "GOT_RETURN_TRIP_BOOKING":
         break;
 
-      case "RIDE_TAKEN":
-        Get.to(
-          () => RideProposalView(
-            id: notification.payload['rideId'],
-            isFromNotification: true,
-          ),
-        );
+      case "RIDE_TAKEN": // Driver
+        Get.toNamed(Routes.RIDE);
         break;
 
       case "RIDE_EXPIRED":
