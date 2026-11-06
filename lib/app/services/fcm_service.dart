@@ -56,7 +56,7 @@ class FCMService {
 
   void handleNotificationClick(RemoteMessage message) async {
     final notification = NotificationModel.fromRemoteMessage(message);
-    print("888888888888888888");
+    print(888888888888888888);
     print(message.messageId);
     print(message.senderId);
     print(message.senderId);
