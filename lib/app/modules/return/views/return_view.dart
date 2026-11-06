@@ -113,6 +113,16 @@ class ReturnView extends GetView<ReturnController> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          /// Delete (only the driver's own post)
+          if (data["driver"]?["_id"] == AppConfig().user.id)
+            Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                onPressed: () => controller.deleteReturn(data["_id"]),
+                icon: const Icon(Icons.delete_outline, color: Colors.red),
+              ),
+            ),
+
           /// Car Image
           Image.network(
             data["car"]?["features"]?["images"]?[0] ?? "assets/car1.png",

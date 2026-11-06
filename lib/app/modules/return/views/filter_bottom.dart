@@ -82,7 +82,7 @@ showEditableAddressSheet(BuildContext context, void Function() refresh) {
               final picked = await showDatePicker(
                 context: context,
                 firstDate: DateTime.now(),
-                lastDate: DateTime.now(),
+                lastDate: DateTime.now().add(const Duration(hours: 36)),
                 initialDate: DateTime.now(),
               );
               if (picked != null) {
@@ -146,7 +146,10 @@ showEditableAddressSheet(BuildContext context, void Function() refresh) {
                   );
                   if (startCtrl.text.isEmpty ||
                       endCtrl.text.isEmpty ||
-                      startCtrl.text.isEmpty) {
+                      fareCtrl.text.isEmpty) {
+                    setState(() {
+                      isLoading = false;
+                    });
                     Get.snackbar("Info", "Fill all input field");
                   } else {
                     final requestBody = {

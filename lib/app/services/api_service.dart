@@ -432,8 +432,14 @@ class ApiService {
 
   //                         Car
 
+  // Server uploads every photo to Cloudinary before it responds
+  static final Options _uploadOptions = Options(
+    sendTimeout: const Duration(minutes: 3),
+    receiveTimeout: const Duration(minutes: 3),
+  );
+
   // Register Car (TOKEN AUTOMATICALLY INJECTED)
-  static Future<bool> registerCar(Map body) async {
+  static Future<Map> registerCar(Map body) async {
     try {
       var url = Config.baseUrl + Config.apiVersion + Config.carAPI;
 
@@ -478,20 +484,30 @@ class ApiService {
 
       FormData formData = FormData.fromMap(formDataMap);
 
-      var response = await dio.post(url, data: formData);
+      var response = await dio.post(
+        url,
+        data: formData,
+        options: _uploadOptions,
+      );
 
       debugPrint("Status: ${response.statusCode}");
       debugPrint("Response: ${response.data}");
 
-      return response.statusCode == 201;
+      return {
+        'success': response.statusCode == 201,
+        'message': response.data["message"],
+      };
+    } on DioException catch (e) {
+      debugPrint("ERROR: $e");
+      return {'success': false, 'message': e.response?.data["message"]};
     } catch (e) {
       debugPrint("ERROR: $e");
-      return false;
+      return {'success': false};
     }
   }
 
   // Update a Car (TOKEN AUTOMATICALLY INJECTED)
-  static Future<bool> updateCar(String id, Map body) async {
+  static Future<Map> updateCar(String id, Map body) async {
     try {
       var url = "${Config.baseUrl}${Config.apiVersion}${Config.carAPI}/$id";
       Map<String, dynamic> formDataMap = {};
@@ -535,15 +551,25 @@ class ApiService {
 
       FormData formData = FormData.fromMap(formDataMap);
 
-      var response = await dio.patch(url, data: formData);
+      var response = await dio.patch(
+        url,
+        data: formData,
+        options: _uploadOptions,
+      );
 
       debugPrint("Status: ${response.statusCode}");
       debugPrint("Response: ${response.data}");
 
-      return response.statusCode == 200;
+      return {
+        'success': response.statusCode == 200,
+        'message': response.data["message"],
+      };
+    } on DioException catch (e) {
+      debugPrint("ERROR: $e");
+      return {'success': false, 'message': e.response?.data["message"]};
     } catch (e) {
       debugPrint("ERROR: $e");
-      return false;
+      return {'success': false};
     }
   }
 

@@ -193,8 +193,8 @@ class RegisterVehicleController extends GetxController {
   }
 
   void uploadVehicle() async {
-    isButtonLoading.value = true;
     if (!checkRequiredFiles()) return;
+    isButtonLoading.value = true;
     Map body = {
       "taxTokenPhoto": taxTokenPhoto.value,
       "drivingLicensePhoto": licensePhoto.value,
@@ -223,14 +223,14 @@ class RegisterVehicleController extends GetxController {
       },
     };
 
-    bool res;
+    Map res;
     if (user.isCarOwner) {
       res = await ApiService.updateCar(carId, body);
     } else {
       res = await ApiService.registerCar(body);
     }
     isButtonLoading.value = false;
-    if (res) {
+    if (res["success"] == true) {
       Get.back();
       Get.snackbar(
         "Status",
@@ -241,9 +241,10 @@ class RegisterVehicleController extends GetxController {
     } else {
       Get.snackbar(
         "Status",
-        user.isCarOwner
-            ? "Vehicle Update Unsuccessful"
-            : "Vehicle Registration Unsuccessful",
+        res["message"]?.toString() ??
+            (user.isCarOwner
+                ? "Vehicle Update Unsuccessful"
+                : "Vehicle Registration Unsuccessful"),
       );
     }
   }
