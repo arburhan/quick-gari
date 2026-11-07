@@ -486,9 +486,15 @@ class DriverInfoContainer extends StatelessWidget {
           ? "shareVehicleBookingId"
           : "returnId": id,
     });
-    Get.snackbar("Cash", response["message"]?.toString() ?? "Failed");
     if (response["success"] == true) {
+      Get.snackbar(
+        "Cash Received",
+        "You now owe the service charge to admin. Pay it from Menu > Due Charge.",
+      );
+      ApiService.getDueCharge();
       refresh();
+    } else {
+      Get.snackbar("Cash", response["message"]?.toString() ?? "Failed");
     }
   }
 

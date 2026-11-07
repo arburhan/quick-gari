@@ -309,6 +309,7 @@ class ApiService {
       if (response.statusCode == 200) {
         final data = response.data;
         AppConfig().loadSetting(Map<String, dynamic>.from(data["data"]));
+        if (AppConfig().user.isCarOwner) getDueCharge();
         return true;
       }
       return false;
@@ -351,6 +352,10 @@ class ApiService {
     try {
       var url = "${Config.baseUrl}${Config.apiVersion}/payment/due-charge";
       var response = await dio.get(url);
+      final data = response.data["data"];
+      // Paid (even if admin has not verified yet) -> no red dot
+      AppConfig().hasDueCharge.value =
+          data["total"] > 0 && data["isPending"] != true;
       return response.data;
     } on DioException catch (e) {
       return e.response?.data ?? {};

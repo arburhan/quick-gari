@@ -103,7 +103,7 @@ class _DueChargeViewState extends State<DueChargeView> {
                         if (total > 0) ...[
                           const SizedBox(height: 8),
                           const Text(
-                            "Until the charge is paid, you cannot post a new Share Vehicle/Return, send ride proposals or make bookings.",
+                            "You received cash from a passenger, so this service charge is due to admin. Until it is paid, you cannot post a new Share Vehicle/Return, send ride proposals or make bookings.",
                             style: TextStyle(fontSize: 14),
                           ),
                         ],

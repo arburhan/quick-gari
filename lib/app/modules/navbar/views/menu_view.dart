@@ -4,6 +4,7 @@ import 'package:quick_gari/app/config/app_config.dart';
 import 'package:quick_gari/app/modules/navbar/controllers/navbar_controller.dart';
 import 'package:quick_gari/app/routes/app_pages.dart';
 import 'package:quick_gari/app/widgets/due_charge_view.dart';
+import 'package:quick_gari/app/widgets/due_dot.dart';
 
 class MenuView extends GetView<NavbarController> {
   const MenuView({super.key});
@@ -97,6 +98,11 @@ class MenuView extends GetView<NavbarController> {
               ListTile(
                 leading: const Icon(Icons.receipt_long, size: 22),
                 title: const Text("Due Charge", style: TextStyle(fontSize: 16)),
+                trailing: Obx(
+                  () => AppConfig().hasDueCharge.value
+                      ? const DueDot()
+                      : const SizedBox.shrink(),
+                ),
                 onTap: () {
                   Get.to(() => const DueChargeView());
                   controller.closeDrawer();

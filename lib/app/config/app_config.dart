@@ -1,3 +1,4 @@
+import 'package:get/get.dart';
 import 'package:quick_gari/app/models/setting_model.dart';
 import 'package:quick_gari/app/models/user_model.dart';
 
@@ -10,6 +11,7 @@ class AppConfig {
 
   UserModel user = UserModel();
   UserSettings settings = UserSettings();
+  final RxBool hasDueCharge = false.obs;
 
   void loadUser(Map<String, dynamic> map) => user = UserModel.fromJson(map);
   void loadSetting(Map<String, dynamic> map) =>

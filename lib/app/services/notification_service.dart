@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:quick_gari/app/models/notification_model.dart';
 import 'package:quick_gari/app/modules/navbar/controllers/navbar_controller.dart';
 import 'package:quick_gari/app/modules/ride/views/ride_proposal_view.dart';
+import 'package:quick_gari/app/modules/yourtrip/controllers/mytrip_controller.dart';
 import 'package:quick_gari/app/routes/app_pages.dart';
 import 'package:quick_gari/app/services/api_service.dart';
 
@@ -237,11 +238,13 @@ class NotificationService extends GetxService with WidgetsBindingObserver {
         break;
 
       case "PROPOSAL_ACCEPTED": // Driver
+      case "GOT_RETURN_TRIP_BOOKING": // Driver
+      case "SHARE_VEHICLE_BOOKING": // Driver
         navController.currentIndex = 2;
         Get.until((route) => route.settings.name == Routes.NAVBAR);
-        break;
-
-      case "GOT_RETURN_TRIP_BOOKING":
+        if (Get.isRegistered<WalletController>()) {
+          Get.find<WalletController>().fetchData();
+        }
         break;
 
       case "RIDE_TAKEN": // Driver

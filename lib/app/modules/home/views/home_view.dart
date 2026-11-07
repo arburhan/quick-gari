@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
 import 'package:quick_gari/app/modules/navbar/controllers/navbar_controller.dart';
+import 'package:quick_gari/app/config/app_config.dart';
 import 'package:quick_gari/app/routes/app_pages.dart';
+import 'package:quick_gari/app/services/api_service.dart';
+import 'package:quick_gari/app/widgets/due_dot.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 
@@ -74,9 +77,27 @@ class HomeView extends GetView<NavbarController> {
               ],
             ),
           ),
-          IconButton(
-            onPressed: () => controller.openDrawer(),
-            icon: Icon(Icons.menu, size: 30),
+          Stack(
+            children: [
+              IconButton(
+                onPressed: () {
+                  if (AppConfig().user.isCarOwner) ApiService.getDueCharge();
+                  controller.openDrawer();
+                },
+                icon: Icon(Icons.menu, size: 30),
+              ),
+              Positioned(
+                top: 6,
+                right: 6,
+                child: Obx(
+                  () =>
+                      AppConfig().hasDueCharge.value &&
+                          AppConfig().user.isCarOwner
+                      ? const DueDot()
+                      : const SizedBox.shrink(),
+                ),
+              ),
+            ],
           ),
         ],
       ),
