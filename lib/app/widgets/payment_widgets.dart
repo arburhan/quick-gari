@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:quick_gari/app/widgets/payment_qr.dart';
 import 'package:flutter/services.dart';
 import 'package:get/route_manager.dart';
 import 'package:quick_gari/app/routes/app_pages.dart';
@@ -159,6 +160,9 @@ class _PaymentViewState extends State<PaymentView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      const PaymentQr(),
+                      const SizedBox(height: 16),
+
                       const Text(
                         "Payment Number",
                         style: TextStyle(
@@ -173,7 +177,7 @@ class _PaymentViewState extends State<PaymentView> {
                         children: [
                           Expanded(
                             child: Text(
-                              "Number: 01570269334",
+                              "Send Money on Bkash: 01570269334",
                               style: const TextStyle(fontSize: 18),
                             ),
                           ),
@@ -205,7 +209,7 @@ class _PaymentViewState extends State<PaymentView> {
                         ),
                       ),
                       Text(
-                        "**Payment method : Send Money**",
+                        "**Payment method : Send Money on Bkash**",
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,

@@ -1111,7 +1111,7 @@ class ApiService {
   ) async {
     try {
       var url =
-          "${Config.baseUrl}${Config.apiVersion}//$shareVehicleID/verify-otp";
+          "${Config.baseUrl}${Config.apiVersion}${Config.shareVehicleAPI}/$shareVehicleID/verify-otp";
       var response = await dio.post(
         url,
         data: {"passengerId": passengerID, "otp": otp},

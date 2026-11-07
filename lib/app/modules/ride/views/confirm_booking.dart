@@ -168,23 +168,6 @@ class ConfirmBooking extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            Text(
-              "Select payment method",
-              style: TextStyle(
-                fontSize: 20,
-                color: Colors.black54,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                Image.asset("assets/bkash.png", height: 90),
-                //Image.asset("assets/cash.png", height: 90),
-              ],
-            ),
-            const SizedBox(height: 24),
             //Detail
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,

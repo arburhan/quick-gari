@@ -24,6 +24,7 @@ class NotificationController extends GetxController {
     "PROPOSAL_ACCEPTED",
     "GOT_RETURN_TRIP_BOOKING",
     "SHARE_VEHICLE_BOOKING",
+    "DUE_CHARGE",
     "RIDE_TAKEN",
     "RIDE_EXPIRED",
     //"RETURN_EXPIRED",

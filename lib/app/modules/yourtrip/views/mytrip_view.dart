@@ -30,23 +30,50 @@ class TripView extends GetView<WalletController> {
                     )?.toLocal().isBefore(today) ??
                     false);
 
-            final rides = controller.dataRide
-                .where((item) => isActive(item, "startTime"))
-                .toList();
-            final returns = controller.dataReturn
-                .where((item) => isActive(item, "startTime"))
-                .toList();
-            final shareVehicles = controller.dataSVehicle
-                .where((item) => isActive(item, "journeyStartedAt"))
-                .toList();
-            final int itemCount =
-                rides.length + returns.length + shareVehicles.length;
+            DateTime tripDate(Map<String, dynamic> item, String dateKey) =>
+                DateTime.tryParse(item[dateKey] ?? "") ?? DateTime(9999);
+
+            // Sob trip eksathe, age jeta shuru hobe seta upore
+            final trips = <(DateTime, Widget)>[
+              for (final item in controller.dataRide)
+                if (isActive(item, "startTime"))
+                  (
+                    tripDate(item, "startTime"),
+                    rideCard(
+                      item: item,
+                      isOwner: isOwner,
+                      tripType: "Ride",
+                      refresh: controller.fetchData,
+                    ),
+                  ),
+              for (final item in controller.dataReturn)
+                if (isActive(item, "startTime"))
+                  (
+                    tripDate(item, "startTime"),
+                    rideCard(
+                      item: item,
+                      isOwner: isOwner,
+                      tripType: "Return",
+                      refresh: controller.fetchData,
+                    ),
+                  ),
+              for (final item in controller.dataSVehicle)
+                if (isActive(item, "journeyStartedAt"))
+                  (
+                    tripDate(item, "journeyStartedAt"),
+                    shareVehicleCard(
+                      item: item,
+                      isOwner: isOwner,
+                      refresh: controller.fetchData,
+                    ),
+                  ),
+            ]..sort((a, b) => a.$1.compareTo(b.$1));
 
             if (controller.isLoading.value) {
               return const Center(child: CircularProgressIndicator());
             }
 
-            if (itemCount == 0) {
+            if (trips.isEmpty) {
               return CustomScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 slivers: const [
@@ -59,36 +86,8 @@ class TripView extends GetView<WalletController> {
             }
 
             return ListView.builder(
-              itemCount: itemCount,
-              itemBuilder: (context, index) {
-                if (index < rides.length) {
-                  final item = rides[index];
-                  return rideCard(
-                    item: item,
-                    isOwner: isOwner,
-                    tripType: "Ride",
-                    refresh: controller.fetchData,
-                  );
-                }
-
-                if (index < rides.length + returns.length) {
-                  final item = returns[index - rides.length];
-                  return rideCard(
-                    item: item,
-                    isOwner: isOwner,
-                    tripType: "Return",
-                    refresh: controller.fetchData,
-                  );
-                }
-
-                final item =
-                    shareVehicles[index - rides.length - returns.length];
-                return shareVehicleCard(
-                  item: item,
-                  isOwner: isOwner,
-                  refresh: controller.fetchData,
-                );
-              },
+              itemCount: trips.length,
+              itemBuilder: (context, index) => trips[index].$2,
             );
           }),
         ),

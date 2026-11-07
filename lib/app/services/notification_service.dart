@@ -9,6 +9,7 @@ import 'package:quick_gari/app/modules/ride/views/ride_proposal_view.dart';
 import 'package:quick_gari/app/modules/yourtrip/controllers/mytrip_controller.dart';
 import 'package:quick_gari/app/routes/app_pages.dart';
 import 'package:quick_gari/app/services/api_service.dart';
+import 'package:quick_gari/app/widgets/due_charge_view.dart';
 
 class NotificationService extends GetxService with WidgetsBindingObserver {
   bool _initialized = false;
@@ -245,6 +246,10 @@ class NotificationService extends GetxService with WidgetsBindingObserver {
         if (Get.isRegistered<WalletController>()) {
           Get.find<WalletController>().fetchData();
         }
+        break;
+
+      case "DUE_CHARGE": // Driver
+        Get.to(() => const DueChargeView());
         break;
 
       case "RIDE_TAKEN": // Driver

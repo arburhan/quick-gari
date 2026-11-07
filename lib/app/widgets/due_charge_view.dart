@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:quick_gari/app/services/api_service.dart';
+import 'package:quick_gari/app/widgets/payment_qr.dart';
 
 /// Driver: cash trip er charge admin ke online e pay
 class DueChargeView extends StatefulWidget {
@@ -129,12 +130,13 @@ class _DueChargeViewState extends State<DueChargeView> {
                         ),
                       )
                     else ...[
+                      _card(child: const PaymentQr()),
                       _card(
                         child: Row(
                           children: [
                             const Expanded(
                               child: Text(
-                                "Number: 01570269334",
+                                "Send Money on Bkash: 01570269334",
                                 style: TextStyle(fontSize: 18),
                               ),
                             ),
