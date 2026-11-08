@@ -1,6 +1,6 @@
 class Config {
   static const String appName = "";
-  static const String baseUrl = "http://52.184.83.249";//"http://127.0.0.1:3000";
+  static const String baseUrl = "http://127.0.0.1:3000";//"http://52.184.83.249";
   static const String apiVersion = "/api/v1";
   //Auth
   static const String loginAPI = "/auth/signin";

@@ -22,9 +22,12 @@ class TripView extends GetView<WalletController> {
           child: Obx(() {
             final today = DateUtils.dateOnly(DateTime.now());
             bool isActive(Map<String, dynamic> item, String dateKey) =>
-                // Cash booking approve er age o dekhabe
-                (item["payment"] == "APPROVED" ||
-                    item["paymentMethod"] == "cash") &&
+                // OTP verify hole status ongoing hoy, trip shesh
+                item["status"]?.toString().toUpperCase() != "ONGOING" &&
+                // Pay submit korlei dekhabe (online approve er age o).
+                // Ride: pay er age "REQUESTED", reject hole "PENDING"
+                item["status"] != "REQUESTED" &&
+                item["status"] != "PENDING" &&
                 !(DateTime.tryParse(
                       item[dateKey] ?? "",
                     )?.toLocal().isBefore(today) ??

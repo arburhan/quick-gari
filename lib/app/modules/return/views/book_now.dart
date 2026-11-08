@@ -128,21 +128,6 @@ class ConfirmBookingView extends StatelessWidget {
 
             const SizedBox(height: 16),
 
-            const Text(
-              'Select payment method',
-              style: TextStyle(fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 10),
-
-            Row(
-              children: [
-                _paymentCard('assets/bkash.png'),
-                // _paymentCard('assets/cash.png'),
-              ],
-            ),
-
-            const SizedBox(height: 16),
-
             // Fare summary
             Container(
               padding: const EdgeInsets.all(12),
@@ -258,19 +243,6 @@ class ConfirmBookingView extends StatelessWidget {
           Text('$title :'),
           Text(value, style: const TextStyle(fontWeight: FontWeight.w500)),
         ],
-      ),
-    );
-  }
-
-  Widget _paymentCard(String asset) {
-    return Expanded(
-      child: Container(
-        height: 60,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: Colors.grey.shade300),
-        ),
-        child: Image.asset(asset, fit: BoxFit.contain),
       ),
     );
   }

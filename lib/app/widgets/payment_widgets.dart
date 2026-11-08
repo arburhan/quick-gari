@@ -160,6 +160,10 @@ class _PaymentViewState extends State<PaymentView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Center(
+                        child: Image.asset("assets/bkash.png", height: 70),
+                      ),
+                      const SizedBox(height: 8),
                       const PaymentQr(),
                       const SizedBox(height: 16),
 
