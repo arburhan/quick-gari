@@ -22,8 +22,7 @@ class TripView extends GetView<WalletController> {
           child: Obx(() {
             final today = DateUtils.dateOnly(DateTime.now());
             bool isActive(Map<String, dynamic> item, String dateKey) =>
-                // OTP verify hole status ongoing hoy, trip shesh
-                item["status"]?.toString().toUpperCase() != "ONGOING" &&
+                // Ongoing trip backend 2 min porjonto pathay, tarpor History te
                 // Pay submit korlei dekhabe (online approve er age o).
                 // Ride: pay er age "REQUESTED", reject hole "PENDING"
                 item["status"] != "REQUESTED" &&
@@ -103,6 +102,7 @@ class TripView extends GetView<WalletController> {
     required bool isOwner,
     required String tripType,
     required Future<void> Function() refresh,
+    bool isHistory = false,
   }) {
     final String personKey = isOwner
         ? (tripType == "Return" ? "passenger" : "user")
@@ -132,6 +132,7 @@ class TripView extends GetView<WalletController> {
           true,
       isPaymentComplete: item["payment"] == "APPROVED",
       isCash: item["paymentMethod"] == "cash",
+      isHistory: isHistory,
     );
   }
 
@@ -139,6 +140,7 @@ class TripView extends GetView<WalletController> {
     required Map<String, dynamic> item,
     required bool isOwner,
     required Future<void> Function() refresh,
+    bool isHistory = false,
   }) {
     final Map<String, dynamic> passenger = Map<String, dynamic>.from(
       item["passenger"] ?? {},
@@ -182,6 +184,7 @@ class TripView extends GetView<WalletController> {
       isVerified: item["bookingOtpVerified"] == true,
       isPaymentComplete: item["payment"] == "APPROVED",
       isCash: item["paymentMethod"] == "cash",
+      isHistory: isHistory,
     );
   }
 }

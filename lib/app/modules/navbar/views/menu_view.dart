@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:quick_gari/app/config/app_config.dart';
+import 'package:quick_gari/app/modules/my_vehicle/controllers/my_vehicle_controller.dart';
 import 'package:quick_gari/app/modules/navbar/controllers/navbar_controller.dart';
 import 'package:quick_gari/app/routes/app_pages.dart';
+import 'package:quick_gari/app/services/api_service.dart';
 import 'package:quick_gari/app/widgets/due_charge_view.dart';
 import 'package:quick_gari/app/widgets/due_dot.dart';
 
@@ -12,7 +14,7 @@ class MenuView extends GetView<NavbarController> {
   @override
   Widget build(BuildContext context) {
     final user = AppConfig().user.obs;
-    final setting = AppConfig().settings.obs;
+    final setting = AppConfig().settings;
 
     return Material(
       //width: MediaQuery.of(context).size.width * .75,
@@ -75,23 +77,24 @@ class MenuView extends GetView<NavbarController> {
 
             const SizedBox(height: 30),
 
-            if (setting.value.carRegistrationRequest == null)
-              _menuItem(
-                Icons.app_registration,
-                "Register Your Vehicle",
-                route: Routes.REGISTER_VEHICLE,
-              ),
-            if (setting.value.carRegistrationRequest == false)
-              ListTile(
-                leading: Icon(Icons.pending_outlined),
-                title: Text("Request Pending"),
-              ),
-            if (setting.value.carRegistrationRequest == true)
-              _menuItem(
-                Icons.car_rental,
-                "My Vehicle",
-                route: Routes.MY_VEHICLE,
-              ),
+            Obx(() {
+              final request = setting.value.carRegistrationRequest;
+              if (request == null) {
+                return _menuItem(
+                  Icons.app_registration,
+                  "Register Your Vehicle",
+                  route: Routes.REGISTER_VEHICLE,
+                );
+              }
+              if (request == true) {
+                return _menuItem(
+                  Icons.car_rental,
+                  "My Vehicle",
+                  route: Routes.MY_VEHICLE,
+                );
+              }
+              return _pendingRequest();
+            }),
 
             // Cash trip er charge admin ke pay
             if (AppConfig().user.isCarOwner)
@@ -141,6 +144,84 @@ class MenuView extends GetView<NavbarController> {
         ),
       ),
     );
+  }
+
+  // Vehicle registration request admin approve korar age
+  Widget _pendingRequest() {
+    // tap korle Update / Cancel button dekhabe
+    return ExpansionTile(
+      leading: const Icon(Icons.pending_outlined, size: 22),
+      title: const Text("Request Pending", style: TextStyle(fontSize: 16)),
+      subtitle: const Text("Tap to update or cancel your request"),
+      shape: const Border(),
+      collapsedShape: const Border(),
+      childrenPadding: const EdgeInsets.only(left: 56),
+      expandedAlignment: Alignment.centerLeft,
+      children: [
+        Wrap(
+          spacing: 4,
+          children: [
+            TextButton(
+              onPressed: _updateRequest,
+              child: const Text("Update Details"),
+            ),
+            TextButton(
+              onPressed: _cancelRequest,
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
+              child: const Text("Cancel Request"),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Future<void> _updateRequest() async {
+    final res = await ApiService.getCarByUserId();
+    final car = res["data"];
+    if (car == null) {
+      Get.snackbar("Error", "Could not load vehicle details");
+      return;
+    }
+    controller.closeDrawer();
+    Get.toNamed(
+      Routes.REGISTER_VEHICLE,
+      arguments: MyVehicleController.updateArgs(car),
+    );
+  }
+
+  Future<void> _cancelRequest() async {
+    final confirm = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text("Cancel Request"),
+        content: const Text(
+          "Are you sure you want to cancel your vehicle registration request?",
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Get.back(result: false),
+            child: const Text("No"),
+          ),
+          TextButton(
+            onPressed: () => Get.back(result: true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text("Yes, Cancel"),
+          ),
+        ],
+      ),
+    );
+    if (confirm != true) return;
+
+    final res = await ApiService.cancelCarRequest();
+    if (res["success"] == true) {
+      await ApiService.getUserSettings();
+      Get.snackbar("Status", "Registration request cancelled");
+    } else {
+      Get.snackbar(
+        "Status",
+        res["message"]?.toString() ?? "Could not cancel request",
+      );
+    }
   }
 
   Widget _menuItem(IconData icon, String title, {String? route}) {

@@ -27,6 +27,7 @@ class DriverInfoContainer extends StatelessWidget {
   final bool isVerified;
   final bool isPaymentComplete;
   final bool isCash;
+  final bool isHistory;
   final Function refresh;
 
   const DriverInfoContainer({
@@ -50,6 +51,7 @@ class DriverInfoContainer extends StatelessWidget {
     this.isVerified = false,
     this.isPaymentComplete = false,
     this.isCash = false,
+    this.isHistory = false,
     required this.refresh,
   });
 
@@ -278,7 +280,8 @@ class DriverInfoContainer extends StatelessWidget {
 
                 const SizedBox(height: 20),
 
-                /// BUTTONS
+                /// BUTTONS (History: shesh trip e na, shudhu OTP baki thakle)
+                if (!isHistory || _isOtpOverdue)
                 Row(
                   children: [
                     /// CALL
@@ -379,6 +382,16 @@ class DriverInfoContainer extends StatelessWidget {
                       ),
                     ),
                   ),*/
+                /// Start time par, OTP verify hoyni: verify na kora porjonto notun kaj bondho
+                if (_isOtpOverdue) ...[
+                  Divider(),
+                  const SizedBox(height: 10),
+                  const Text(
+                    "Trip time has started but the OTP is not verified. Until it is verified, you will not be able to book, post or bid on new trips.",
+                    style: TextStyle(color: Colors.orange),
+                  ),
+                ],
+
                 /// DRIVER: CASH RECEIVED CONFIRM
                 if (AppConfig().user.isCarOwner &&
                     isCash &&
@@ -455,6 +468,19 @@ class DriverInfoContainer extends StatelessWidget {
       ),
     );
   }
+
+  // Booked kintu start time par, OTP ekhono verify hoyni
+  // Online payment approve na hole OTP-i nai, tai shudhu approved ba cash
+  bool get _isOtpOverdue =>
+      !isVerified &&
+      (isPaymentComplete || isCash) &&
+      const [
+        "ACCEPTED",
+        "BOOKED",
+        "PENDING",
+        "CONFIRMED",
+      ].contains(status.toUpperCase()) &&
+      (DateTime.tryParse(date)?.isBefore(DateTime.now()) ?? false);
 
   // Cash e dekha kore taka dite hoy, tai age thekei jogajog
   bool _canContact() => isPaymentComplete || isCash;

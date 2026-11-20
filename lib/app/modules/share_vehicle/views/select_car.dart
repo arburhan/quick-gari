@@ -124,7 +124,9 @@ class _SelectCarState extends State<SelectCar> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          _vehicleCard(widget.data["vehicle"]["images"][0]),
+          _vehicleCard(
+            (widget.data["vehicle"]?["images"] as List?)?.firstOrNull ?? "",
+          ),
           const SizedBox(height: 16),
           _driverInfo(
             widget.data["vehicle"]["carName"],
@@ -310,7 +312,21 @@ class _SelectCarState extends State<SelectCar> {
         borderRadius: BorderRadius.circular(16),
       ),
       child: Center(
-        child: Image.network(image, height: 160, fit: BoxFit.contain),
+        child: Image.network(
+          image,
+          height: 160,
+          fit: BoxFit.contain,
+          errorBuilder: (context, error, stackTrace) {
+            return const SizedBox(
+              height: 160,
+              child: Icon(
+                Icons.broken_image_outlined,
+                size: 50,
+                color: Colors.grey,
+              ),
+            );
+          },
+        ),
       ),
     );
   }

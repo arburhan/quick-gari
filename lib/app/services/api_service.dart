@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart' hide Response, FormData, MultipartFile;
 import 'package:quick_gari/app/config/app_config.dart';
 import 'package:quick_gari/app/modules/auth/views/verify.dart';
@@ -101,6 +101,39 @@ class ApiService {
                   HiveService.clear();
                   Get.offAllNamed(Routes.AUTH);
                 }
+              }
+
+              // Ager trip er OTP baki: notun kaj bondho, History te verify
+              final data = error.response?.data;
+              if (error.response?.statusCode == 403 &&
+                  data is Map &&
+                  data['code'] == 'OTP_PENDING' &&
+                  !(Get.isDialogOpen ?? false)) {
+                Get.dialog(
+                  AlertDialog(
+                    title: const Text("OTP Verification Required"),
+                    content: Text(
+                      data['message']?.toString() ??
+                          "Please verify the OTP of your previous trip first.",
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Get.back(),
+                        child: const Text("Later"),
+                      ),
+                      TextButton(
+                        onPressed: () {
+                          Get.back();
+                          Get.toNamed(
+                            Routes.HISTORY,
+                            arguments: {"tripId": data['tripId']},
+                          );
+                        },
+                        child: const Text("Verify OTP"),
+                      ),
+                    ],
+                  ),
+                );
               }
 
               return handler.next(error);
@@ -639,6 +672,20 @@ class ApiService {
     } catch (e) {
       debugPrint("ERROR: $e");
       return {};
+    }
+  }
+
+  // Cancel own pending car registration request
+  static Future<Map> cancelCarRequest() async {
+    try {
+      var url = "${Config.baseUrl}${Config.apiVersion}${Config.carAPI}/my/pending";
+      var response = await dio.delete(url);
+      return response.data;
+    } on DioException catch (e) {
+      return e.response?.data ?? {};
+    } catch (e) {
+      debugPrint("ERROR: $e");
+      return {'success': false};
     }
   }
 

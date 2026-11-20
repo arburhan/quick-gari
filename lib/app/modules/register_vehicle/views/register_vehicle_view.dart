@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../controllers/register_vehicle_controller.dart';
@@ -7,11 +9,13 @@ class RegisterVehicleView extends GetView<RegisterVehicleController> {
   @override
   Widget build(BuildContext context) {
     final formKey = GlobalKey<FormState>();
-    return Scaffold(
+    return Stack(
+      children: [
+        Scaffold(
       backgroundColor: const Color(0xFFF8F6F9),
       appBar: AppBar(
         title: Text(
-          controller.user.isCarOwner ? "Update Vechile" : "Register Vehicle",
+          controller.isUpdate ? "Update Vechile" : "Register Vehicle",
           style: TextStyle(color: Colors.black),
         ),
         elevation: 0,
@@ -251,7 +255,7 @@ class RegisterVehicleView extends GetView<RegisterVehicleController> {
                                   ),
                                 ),
                                 child: Text(
-                                  controller.user.isCarOwner
+                                  controller.isUpdate
                                       ? "Update Vechile"
                                       : "Register Vehicle",
                                   style: TextStyle(
@@ -267,6 +271,43 @@ class RegisterVehicleView extends GetView<RegisterVehicleController> {
           );
         }),
       ),
+    ),
+        Obx(
+          () => controller.isButtonLoading.value
+              ? Positioned.fill(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+                    child: Container(
+                      color: Colors.black.withValues(alpha: 0.3),
+                      alignment: Alignment.center,
+                      child: Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            CircularProgressIndicator(color: Color(0xFF00804B)),
+                            SizedBox(height: 16),
+                            Text(
+                              "Uploading...",
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.black,
+                                decoration: TextDecoration.none,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ],
     );
   }
 

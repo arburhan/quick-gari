@@ -46,6 +46,8 @@ class RegisterVehicleController extends GetxController {
 
   final user = AppConfig().user;
   late String carId;
+  // carId thakle update (approved ba pending request duitai)
+  bool get isUpdate => info["carId"] != null;
   Map<String, dynamic> info = {};
   RxBool isLoading = false.obs;
   RxBool isButtonLoading = false.obs;
@@ -55,7 +57,7 @@ class RegisterVehicleController extends GetxController {
     super.onInit();
     info = Get.arguments ?? {};
     carId = info["carId"] ?? "0";
-    if (user.isCarOwner) await isUpdatePage();
+    if (isUpdate) await isUpdatePage();
   }
 
   Future<void> isUpdatePage() async {
@@ -224,17 +226,18 @@ class RegisterVehicleController extends GetxController {
     };
 
     Map res;
-    if (user.isCarOwner) {
+    if (isUpdate) {
       res = await ApiService.updateCar(carId, body);
     } else {
       res = await ApiService.registerCar(body);
     }
     isButtonLoading.value = false;
     if (res["success"] == true) {
+      ApiService.getUserSettings(); // side panel e pending dekhate
       Get.back();
       Get.snackbar(
         "Status",
-        user.isCarOwner
+        isUpdate
             ? "Vehicle Update Successful"
             : "Vehicle Registration Successful",
       );
@@ -242,7 +245,7 @@ class RegisterVehicleController extends GetxController {
       Get.snackbar(
         "Status",
         res["message"]?.toString() ??
-            (user.isCarOwner
+            (isUpdate
                 ? "Vehicle Update Unsuccessful"
                 : "Vehicle Registration Unsuccessful"),
       );

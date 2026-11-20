@@ -10,6 +10,9 @@ class HistoryController extends GetxController {
 
   bool isOwner = AppConfig().user.isCarOwner;
   RxBool isLoading = false.obs;
+  RxBool isAsc = false.obs; // false: notun trip age
+  // Notification / OTP dialog theke ashle oi trip upore highlight
+  final String? focusTripId = Get.arguments?["tripId"]?.toString();
 
   @override
   void onInit() {

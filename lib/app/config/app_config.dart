@@ -10,10 +10,10 @@ class AppConfig {
   AppConfig._internal();
 
   UserModel user = UserModel();
-  UserSettings settings = UserSettings();
+  final Rx<UserSettings> settings = UserSettings().obs;
   final RxBool hasDueCharge = false.obs;
 
   void loadUser(Map<String, dynamic> map) => user = UserModel.fromJson(map);
   void loadSetting(Map<String, dynamic> map) =>
-      settings = UserSettings.fromJson(map);
+      settings.value = UserSettings.fromJson(map);
 }

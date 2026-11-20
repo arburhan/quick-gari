@@ -42,7 +42,7 @@ class ShareUser extends GetView<ShareVehicleController> {
                   Map<String, dynamic> data = controller.data[index];
                   return _carCard(
                     startTime: formatJourneyDate(data["journeyDate"]),
-                    imageUrl: data["vehicle"]["images"][0],
+                    imageUrl: (data["vehicle"]?["images"] as List?)?.firstOrNull ?? "",
                     stops: data["stops"],
                     seats: data["availableSeats"].toString(),
                     goto: () =>
@@ -111,6 +111,18 @@ class ShareUser extends GetView<ShareVehicleController> {
               height: 150,
               width: double.infinity,
               fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return const SizedBox(
+                  height: 150,
+                  child: Center(
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      size: 50,
+                      color: Colors.grey,
+                    ),
+                  ),
+                );
+              },
             ),
           ),
           const SizedBox(height: 12),

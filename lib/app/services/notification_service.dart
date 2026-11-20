@@ -285,13 +285,24 @@ class NotificationService extends GetxService with WidgetsBindingObserver {
       case "PAYMENT_REJECTED":
         break;
 
-      case "RIDE_STARTED":
-        Get.to(
-          () => RideProposalView(
-            id: notification.payload['rideId'],
-            isFromNotification: true,
-          ),
+      case "RIDE_STARTED": // Passenger: Your Trip e dekhabe (2 min por History)
+        navController.currentIndex = 2;
+        Get.until((route) => route.settings.name == Routes.NAVBAR);
+        if (Get.isRegistered<WalletController>()) {
+          Get.find<WalletController>().fetchData();
+        }
+        break;
+
+      // OTP verify baki: History te oi trip upore, sekhan thekei verify
+      case "OTP_REMINDER":
+        // API notification e metadata te, FCM e flat
+        final trip = Map<String, dynamic>.from(
+          notification.payload['metadata'] ?? notification.payload,
         );
+        Get.toNamed(Routes.HISTORY, arguments: {"tripId": trip['tripId']});
+        break;
+
+      case "ACTIVITY_BLOCKED":
         break;
 
       default:
