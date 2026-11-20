@@ -30,6 +30,13 @@ class ExternalAppOpenService {
     }
   }
 
+  // Browser e link khola (Terms, Privacy Policy)
+  static Future<void> openLink(String url) async {
+    if (!await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)) {
+      throw Exception('Could not open link');
+    }
+  }
+
   static Future<void> sendMessage({
     required String phoneNumber,
     String message = '',

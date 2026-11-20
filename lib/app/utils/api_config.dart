@@ -27,4 +27,10 @@ class Config {
   //Socket - Chat
   static const String chatAPI = "/chat";
   //Socket - Notificaation
+
+  // Public page (Play Store): live dashboard e thake, web preview eo live link
+  static const String webUrl = "http://52.184.83.249";
+  static const String termsUrl = "$webUrl/terms";
+  static const String privacyPolicyUrl = "$webUrl/privacy-policy";
+  static const String deleteAccountAPI = "/user/me";
 }

@@ -6,6 +6,8 @@ import 'package:quick_gari/app/modules/auth/views/login_view.dart';
 import 'package:file_picker/file_picker.dart';
 
 import 'package:quick_gari/app/services/api_service.dart';
+import 'package:quick_gari/app/services/external_app_open_service.dart';
+import 'package:quick_gari/app/utils/api_config.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -23,6 +25,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   bool hidePassword = true;
   bool isLoading = false;
+  bool acceptedTerms = false; // agree na korle sign up hobe na
 
   String selectedGender = "male";
   Uint8List? selectedImageBytes;
@@ -96,6 +99,15 @@ class _SignupScreenState extends State<SignupScreen> {
       Get.snackbar(
         "Error",
         "Please select gender",
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    if (!acceptedTerms) {
+      Get.snackbar(
+        "Error",
+        "Please agree to the Terms & Conditions and Privacy Policy",
         snackPosition: SnackPosition.BOTTOM,
       );
       return;
@@ -316,24 +328,24 @@ class _SignupScreenState extends State<SignupScreen> {
 
               Row(
                 children: [
-                  Icon(Icons.check_circle, color: Colors.green.shade600),
-                  const SizedBox(width: 8),
+                  Checkbox(
+                    value: acceptedTerms,
+                    activeColor: Colors.green.shade600,
+                    onChanged: (v) => setState(() => acceptedTerms = v ?? false),
+                  ),
                   Expanded(
-                    child: Text.rich(
-                      TextSpan(
-                        text: "By signing up, you agree to the ",
-                        children: [
-                          TextSpan(
-                            text: "Terms of service",
-                            style: TextStyle(color: Colors.green.shade700),
-                          ),
-                          const TextSpan(text: " and "),
-                          TextSpan(
-                            text: "Privacy policy.",
-                            style: TextStyle(color: Colors.green.shade700),
-                          ),
-                        ],
-                      ),
+                    child: Wrap(
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        GestureDetector(
+                          onTap: () =>
+                              setState(() => acceptedTerms = !acceptedTerms),
+                          child: const Text("I agree to the "),
+                        ),
+                        _link("Terms & Conditions", Config.termsUrl),
+                        const Text(" and "),
+                        _link("Privacy Policy", Config.privacyPolicyUrl),
+                      ],
                     ),
                   ),
                 ],
@@ -407,6 +419,20 @@ class _SignupScreenState extends State<SignupScreen> {
               const SizedBox(height: 30),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  // Tap korle browser e page khole
+  Widget _link(String text, String url) {
+    return GestureDetector(
+      onTap: () => ExternalAppOpenService.openLink(url),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: Colors.green.shade700,
+          decoration: TextDecoration.underline,
         ),
       ),
     );

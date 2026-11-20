@@ -211,6 +211,7 @@ class ApiService {
         "password": password,
         "phoneNumber": number,
         "gender": gender,
+        "acceptedTerms": "true",
         if (image != null)
           "avatar": MultipartFile.fromBytes(image, filename: "avatar.png"),
       });
@@ -676,6 +677,20 @@ class ApiService {
   }
 
   // Cancel own pending car registration request
+  // Nijer account delete (trip / payment baki thakle backend 403 dey)
+  static Future<Map> deleteAccount() async {
+    try {
+      var url = "${Config.baseUrl}${Config.apiVersion}${Config.deleteAccountAPI}";
+      var response = await dio.delete(url);
+      return response.data;
+    } on DioException catch (e) {
+      return e.response?.data ?? {'success': false};
+    } catch (e) {
+      debugPrint("ERROR: $e");
+      return {'success': false};
+    }
+  }
+
   static Future<Map> cancelCarRequest() async {
     try {
       var url = "${Config.baseUrl}${Config.apiVersion}${Config.carAPI}/my/pending";
