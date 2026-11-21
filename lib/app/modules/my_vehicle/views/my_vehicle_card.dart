@@ -262,7 +262,7 @@ class VehicleCard extends StatelessWidget {
                       const SizedBox(height: 6),
 
                       Text(
-                        "৳150/seat",
+                        "150 TK/seat",
                         style: TextStyle(color: Colors.grey.shade600),
                       ),
 
@@ -299,7 +299,7 @@ class VehicleCard extends StatelessWidget {
                   children: const [
                     Text("Total Earnings"),
                     Text(
-                      "৳4,800",
+                      "4,800 TK",
                       style: TextStyle(
                         color: Color(0xff0F9D8A),
                         fontSize: 20,

@@ -138,16 +138,16 @@ class ConfirmBookingView extends StatelessWidget {
               ),
               child: Column(
                 children: [
-                  _fareRow('Driver Fare', '৳', data["fare"].toStringAsFixed(2)),
+                  _fareRow('Driver Fare', 'TK', data["fare"].toStringAsFixed(2)),
                   _fareRow(
                     'Service Fee',
-                    '৳',
+                    'TK',
                     (data["fare"] * 0.1).toStringAsFixed(2),
                   ),
                   const Divider(),
                   _fareRow(
                     'Total',
-                    '৳',
+                    'TK',
                     '${((data["fare"] ?? 0.0) * 1.1).toStringAsFixed(2)}',
                     bold: true,
                   ),
@@ -263,7 +263,7 @@ class ConfirmBookingView extends StatelessWidget {
             style: TextStyle(fontWeight: bold ? FontWeight.w600 : null),
           ),
           Text(
-            '$symbol $value',
+            '$value $symbol',
             style: TextStyle(fontWeight: bold ? FontWeight.w600 : null),
           ),
         ],

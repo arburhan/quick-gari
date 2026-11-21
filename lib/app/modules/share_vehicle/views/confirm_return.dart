@@ -97,7 +97,7 @@ class BookingConfirmedDialog extends StatelessWidget {
 
           const Text('Seats: 1'),
           const SizedBox(height: 4),
-          const Text('Total: ৳250'),
+          const Text('Total: 250 TK'),
         ],
       ),
     );

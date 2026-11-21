@@ -7,6 +7,7 @@ import 'package:quick_gari/app/routes/app_pages.dart';
 import 'package:quick_gari/app/services/api_service.dart';
 import 'package:quick_gari/app/widgets/due_charge_view.dart';
 import 'package:quick_gari/app/widgets/due_dot.dart';
+import 'package:quick_gari/app/widgets/settings_view.dart';
 
 class MenuView extends GetView<NavbarController> {
   const MenuView({super.key});
@@ -118,10 +119,14 @@ class MenuView extends GetView<NavbarController> {
 
             _menuItem(Icons.info_outline, "About Us", route: Routes.ABOUT_US),
 
-            // _menuItem(
-            //   Icons.settings_outlined,
-            //   "Settings",
-            // ),
+            ListTile(
+              leading: const Icon(Icons.settings_outlined, size: 22),
+              title: const Text("Settings", style: TextStyle(fontSize: 16)),
+              onTap: () {
+                Get.to(() => const SettingsView());
+                controller.closeDrawer();
+              },
+            ),
             _menuItem(
               Icons.help_outline,
               "Help & Support",
@@ -129,19 +134,6 @@ class MenuView extends GetView<NavbarController> {
             ),
 
             const Spacer(),
-
-            ListTile(
-              leading: const Icon(
-                Icons.delete_outline,
-                size: 22,
-                color: Colors.red,
-              ),
-              title: const Text(
-                "Delete Account",
-                style: TextStyle(fontSize: 16, color: Colors.red),
-              ),
-              onTap: _deleteAccount,
-            ),
 
             ListTile(
               leading: const Icon(Icons.logout, size: 22),
@@ -233,52 +225,6 @@ class MenuView extends GetView<NavbarController> {
       Get.snackbar(
         "Status",
         res["message"]?.toString() ?? "Could not cancel request",
-      );
-    }
-  }
-
-  // Trip / payment / charge baki thakle backend 403 er karon dey
-  Future<void> _deleteAccount() async {
-    final confirm = await Get.dialog<bool>(
-      AlertDialog(
-        title: const Text("Delete Account"),
-        content: const Text(
-          "Your account and personal information will be deleted permanently. "
-          "This cannot be undone.\n\n"
-          "You cannot delete your account while you have a booked trip that is "
-          "not completed, a payment waiting for approval, or a due charge.",
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Get.back(result: false),
-            child: const Text("Cancel"),
-          ),
-          TextButton(
-            onPressed: () => Get.back(result: true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text("Delete"),
-          ),
-        ],
-      ),
-    );
-    if (confirm != true) return;
-
-    final res = await ApiService.deleteAccount();
-    if (res["success"] == true) {
-      await controller.unInit();
-      Get.offAllNamed(Routes.AUTH, arguments: {"isInit": false});
-      Get.snackbar("Account Deleted", "Your account has been deleted");
-    } else {
-      Get.dialog(
-        AlertDialog(
-          title: const Text("Cannot Delete Account"),
-          content: Text(
-            res["message"]?.toString() ?? "Could not delete account",
-          ),
-          actions: [
-            TextButton(onPressed: Get.back, child: const Text("OK")),
-          ],
-        ),
       );
     }
   }

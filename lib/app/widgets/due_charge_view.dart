@@ -94,7 +94,7 @@ class _DueChargeViewState extends State<DueChargeView> {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          "৳ ${total.toStringAsFixed(2)}",
+                          "${total.toStringAsFixed(2)} TK",
                           style: TextStyle(
                             fontSize: 26,
                             fontWeight: FontWeight.bold,
@@ -236,7 +236,7 @@ class _DueChargeViewState extends State<DueChargeView> {
             ),
           ),
           Text(
-            "৳ ${(item["serviceCharge"] ?? 0).toStringAsFixed(2)}",
+            "${(item["serviceCharge"] ?? 0).toStringAsFixed(2)} TK",
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
         ],

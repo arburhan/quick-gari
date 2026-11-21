@@ -123,7 +123,7 @@ class _PaymentViewState extends State<PaymentView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Fare: ৳ ${(int.parse(widget.fare) * 1.1).toStringAsFixed(2)}",
+                        "Fare: ${(int.parse(widget.fare) * 1.1).toStringAsFixed(2)} TK",
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -195,7 +195,7 @@ class _PaymentViewState extends State<PaymentView> {
                       const Divider(height: 30),
 
                       Text(
-                        "Fare: ৳ ${(int.parse(widget.fare) * 1.1).toStringAsFixed(2)}",
+                        "Fare: ${(int.parse(widget.fare) * 1.1).toStringAsFixed(2)} TK",
                         style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,

@@ -255,13 +255,13 @@ class _SelectCarState extends State<SelectCar> {
               ),
               child: Column(
                 children: [
-                  _priceRow('Price per seat', '৳$costPerSeat'),
+                  _priceRow('Price per seat', '$costPerSeat TK'),
                   const SizedBox(height: 8),
                   _priceRow('Number of seats', '×$selectSeat'),
                   const Divider(height: 24),
                   _priceRow(
                     'Total Price',
-                    '৳${costPerSeat * selectSeat}',
+                    '${costPerSeat * selectSeat} TK',
                     isBold: true,
                   ),
                 ],
@@ -508,11 +508,11 @@ Widget passengerCard(
             "Seats",
             passenger["seatsBooked"].toString(),
           ),
-          _infoRow(Icons.money, "Fare", "৳${passenger["totalFare"]}"),
+          _infoRow(Icons.money, "Fare", "${passenger["totalFare"]} TK"),
           _infoRow(
             Icons.payments,
             "Total Price",
-            "৳${passenger["totalPrice"]}",
+            "${passenger["totalPrice"]} TK",
           ),
           const SizedBox(height: 12),
 

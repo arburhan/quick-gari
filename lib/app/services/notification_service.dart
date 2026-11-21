@@ -170,7 +170,7 @@ class NotificationService extends GetxService with WidgetsBindingObserver {
 
   void handleReceiveNotification(NotificationResponse response) async {
     final notification = NotificationModel.fromNotificationResponse(response);
-    Get.offAllNamed(Routes.NAVBAR);
+    // offAllNamed korle notun NavbarController ashar agei redirect hoto, tai page khulto na
     await notificationRedirect(notification);
   }
 
@@ -282,6 +282,14 @@ class NotificationService extends GetxService with WidgetsBindingObserver {
         Get.back();
         break;
 
+      case "PAYMENT_ACCEPTED": // Admin payment accept korle: Your Trip
+        navController.currentIndex = 2;
+        Get.until((route) => route.settings.name == Routes.NAVBAR);
+        if (Get.isRegistered<WalletController>()) {
+          Get.find<WalletController>().fetchData();
+        }
+        break;
+
       case "PAYMENT_REJECTED":
         break;
 
@@ -306,7 +314,7 @@ class NotificationService extends GetxService with WidgetsBindingObserver {
         break;
 
       default:
-        Get.offAll(Routes.NOTIFICATION);
+        Get.toNamed(Routes.NOTIFICATION);
         break;
     }
 

@@ -181,12 +181,11 @@ class ConfirmBooking extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Image.asset("assets/taka.png", width: 20),
                   ],
                 ),
 
                 Text(
-                  data["fare"].toStringAsFixed(2),
+                  "${data["fare"].toStringAsFixed(2)} TK",
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -204,12 +203,11 @@ class ConfirmBooking extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Image.asset("assets/taka.png", width: 20),
                   ],
                 ),
 
                 Text(
-                  (data["fare"] * 0.1).toStringAsFixed(2),
+                  "${(data["fare"] * 0.1).toStringAsFixed(2)} TK",
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
               ],
@@ -227,12 +225,11 @@ class ConfirmBooking extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    Image.asset("assets/taka.png", width: 20),
                   ],
                 ),
 
                 Text(
-                  ((data["fare"] ?? 0.0) * 1.1).toStringAsFixed(2),
+                  "${((data["fare"] ?? 0.0) * 1.1).toStringAsFixed(2)} TK",
                   style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
                 ),
               ],

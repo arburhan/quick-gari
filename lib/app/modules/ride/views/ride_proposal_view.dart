@@ -187,14 +187,14 @@ Widget vehicleCard(
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.currency_exchange, color: Colors.green),
+            Icon(Icons.payments, color: Colors.green),
             SizedBox(width: 8),
             Text(
               "Estimated Fare : ",
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             Text(
-              data["fare"].toString(),
+              "${data["fare"]} TK",
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: Colors.green,

@@ -269,10 +269,10 @@ class DriverInfoContainer extends StatelessWidget {
 
                       /// FARE
                       buildInfoRow(
-                        icon: Icons.currency_exchange,
+                        icon: Icons.payments,
                         iconColor: Colors.green,
                         title: "Fare",
-                        value: fare,
+                        value: "$fare TK",
                       ),
                     ],
                   ),
@@ -606,11 +606,11 @@ Widget passengerCard(
             "Seats",
             passenger["seatsBooked"].toString(),
           ),
-          _infoRow(Icons.money, "Fare", "৳${passenger["totalFare"]}"),
+          _infoRow(Icons.money, "Fare", "${passenger["totalFare"]} TK"),
           _infoRow(
             Icons.payments,
             "Total Price",
-            "৳${passenger["totalPrice"]}",
+            "${passenger["totalPrice"]} TK",
           ),
           const SizedBox(height: 12),
 
