@@ -171,6 +171,12 @@ class ProfileView extends GetView<ProfileController> {
                         addressInput(controller.permanentUpazila, "Upazila"),
 
                         addressInput(controller.permanentDistrict, "District"),
+
+                        submitButton(
+                          "Save Address",
+                          controller.isAddressSaving.value,
+                          controller.saveAddress,
+                        ),
                       ],
                     )
                   : const SizedBox(),
@@ -229,6 +235,7 @@ class ProfileView extends GetView<ProfileController> {
                           () {
                             controller.pickNidImage(true);
                           },
+                          url: controller.user.nidFrontPhoto,
                         ),
 
                         nidUploadBox(
@@ -237,6 +244,15 @@ class ProfileView extends GetView<ProfileController> {
                           () {
                             controller.pickNidImage(false);
                           },
+                          url: controller.user.nidBackPhoto,
+                        ),
+
+                        const SizedBox(height: 12),
+
+                        submitButton(
+                          "Save",
+                          controller.isNidSaving.value,
+                          controller.saveNid,
                         ),
                       ],
                     )
@@ -300,7 +316,35 @@ class ProfileView extends GetView<ProfileController> {
     );
   }
 
-  Widget nidUploadBox(String title, Uint8List? image, VoidCallback onTap) {
+  Widget submitButton(String text, bool loading, VoidCallback onPressed) {
+    return SizedBox(
+      width: double.infinity,
+      child: loading
+          ? const Center(child: CircularProgressIndicator())
+          : ElevatedButton(
+              onPressed: onPressed,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00804B),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+              child: Text(
+                text,
+                style: const TextStyle(fontSize: 16, color: Colors.white),
+              ),
+            ),
+    );
+  }
+
+  Widget nidUploadBox(
+    String title,
+    Uint8List? image,
+    VoidCallback onTap, {
+    String? url,
+  }) {
+    final hasPhoto = image != null || url != null;
     return GestureDetector(
       onTap: onTap,
 
@@ -332,6 +376,20 @@ class ProfileView extends GetView<ProfileController> {
 
                   fit: BoxFit.scaleDown,
                 ),
+              )
+            else if (url != null)
+              ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+
+                child: Image.network(
+                  url,
+
+                  height: 150,
+
+                  width: double.infinity,
+
+                  fit: BoxFit.scaleDown,
+                ),
               ),
 
             const SizedBox(height: 10),
@@ -340,7 +398,7 @@ class ProfileView extends GetView<ProfileController> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
               children: [
-                Text(image == null ? title : "Change $title"),
+                Text(hasPhoto ? "Change $title" : title),
 
                 const Icon(Icons.cloud_upload, color: Colors.green),
               ],

@@ -12,6 +12,13 @@ class UserModel {
   bool isCarOwner;
   bool isVerified;
 
+  // Profile: thikana (village, union, upazila, district) + NID
+  Map<String, dynamic> presentAddress;
+  Map<String, dynamic> permanentAddress;
+  String? nidNumber;
+  String? nidFrontPhoto;
+  String? nidBackPhoto;
+
   String? token;
 
   DateTime? createdAt;
@@ -28,6 +35,11 @@ class UserModel {
         "https://www.shutterstock.com/image-vector/bus-driver-wand-icon-isolated-600nw-2600303135.jpg",
     this.isCarOwner = false,
     this.isVerified = false,
+    this.presentAddress = const {},
+    this.permanentAddress = const {},
+    this.nidNumber,
+    this.nidFrontPhoto,
+    this.nidBackPhoto,
     this.token,
     this.createdAt,
     this.updatedAt,
@@ -46,6 +58,11 @@ class UserModel {
           "https://www.shutterstock.com/image-vector/bus-driver-wand-icon-isolated-600nw-2600303135.jpg",
       isCarOwner: json["isCarOwner"] ?? false,
       isVerified: json["isVerified"] ?? false,
+      presentAddress: Map<String, dynamic>.from(json["presentAddress"] ?? {}),
+      permanentAddress: Map<String, dynamic>.from(json["permanentAddress"] ?? {}),
+      nidNumber: json["nidNumber"],
+      nidFrontPhoto: json["nidFrontPhoto"],
+      nidBackPhoto: json["nidBackPhoto"],
       token: json["token"],
       createdAt: DateTime.tryParse(json["createdAt"] ?? ""),
       updatedAt: DateTime.tryParse(json["updatedAt"] ?? ""),
@@ -64,6 +81,11 @@ class UserModel {
       "avatar": avatar,
       "isCarOwner": isCarOwner,
       "isVerified": isVerified,
+      "presentAddress": presentAddress,
+      "permanentAddress": permanentAddress,
+      "nidNumber": nidNumber,
+      "nidFrontPhoto": nidFrontPhoto,
+      "nidBackPhoto": nidBackPhoto,
       "token": token,
       "createdAt": createdAt?.toIso8601String(),
       "updatedAt": updatedAt?.toIso8601String(),

@@ -1,6 +1,6 @@
 class Config {
   static const String appName = "";
-  static const String baseUrl = "http://127.0.0.1:3000";//"http://52.184.83.249";
+  static const String baseUrl = "http://52.184.83.249";//"http://127.0.0.1:3000";
   static const String apiVersion = "/api/v1";
   //Auth
   static const String loginAPI = "/auth/signin";
@@ -28,9 +28,10 @@ class Config {
   static const String chatAPI = "/chat";
   //Socket - Notificaation
 
-  // Public page (Play Store): live dashboard e thake, web preview eo live link
-  static const String webUrl = "http://52.184.83.249";
+  // Public page (Play Store): GitHub Pages e https, web preview eo live link
+  static const String webUrl = "https://arburhan.github.io/quickGari-legalPages";
   static const String termsUrl = "$webUrl/terms.html";
   static const String privacyPolicyUrl = "$webUrl/privacy-policy.html";
   static const String deleteAccountAPI = "/user/me";
+  static const String updateProfileAPI = "/user/me";
 }

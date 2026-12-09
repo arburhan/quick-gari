@@ -86,6 +86,12 @@ class ApiService {
                             headers: Map<String, dynamic>.from(
                               error.requestOptions.headers,
                             )..['Authorization'] = 'Bearer $token',
+                            // Form-data (chobi) ekbar pathano hoye gele abar
+                            // pathano jay na, tai notun copy
+                            data: error.requestOptions.data is FormData
+                                ? (error.requestOptions.data as FormData)
+                                    .clone()
+                                : error.requestOptions.data,
                           );
 
                       final response = await retryDio.fetch(options);
@@ -673,6 +679,55 @@ class ApiService {
     } catch (e) {
       debugPrint("ERROR: $e");
       return {};
+    }
+  }
+
+  // Profile: thikana / NID number / NID chobi (form-data: data = JSON)
+  static Future<Map> updateProfile(
+    Map<String, dynamic> data, {
+    Uint8List? nidFront,
+    Uint8List? nidBack,
+  }) async {
+    try {
+      var url = Config.baseUrl + Config.apiVersion + Config.updateProfileAPI;
+
+      Map<String, dynamic> formDataMap = {'data': jsonEncode(data)};
+      if (nidFront != null) {
+        formDataMap['nidFrontPhoto'] =
+            MultipartFile.fromBytes(nidFront, filename: "nidFrontPhoto.jpg");
+      }
+      if (nidBack != null) {
+        formDataMap['nidBackPhoto'] =
+            MultipartFile.fromBytes(nidBack, filename: "nidBackPhoto.jpg");
+      }
+
+      var response = await dio.patch(
+        url,
+        data: FormData.fromMap(formDataMap),
+        options: _uploadOptions,
+      );
+
+      if (response.statusCode == 200) {
+        AppConfig().loadUser(Map<String, dynamic>.from(response.data["data"]));
+      }
+      return {
+        'success': response.statusCode == 200,
+        'message': response.data["message"],
+      };
+    } on DioException catch (e) {
+      debugPrint("ERROR: $e");
+      final data = e.response?.data;
+      return {
+        'success': false,
+        'message': data is Map
+            ? data["message"]
+            : e.response?.statusCode == 413
+            ? "Photo is too large"
+            : null,
+      };
+    } catch (e) {
+      debugPrint("ERROR: $e");
+      return {'success': false};
     }
   }
 
