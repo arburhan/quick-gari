@@ -22,8 +22,9 @@ class SocketManager {
       Config.baseUrl,
       IO.OptionBuilder()
           .setTransports(['websocket'])
-          .setExtraHeaders({
-            'Authorization': 'Bearer ${HiveService.getToken()}',
+          // Runs on every (re)connect, so it always sends the latest token
+          .setAuthFn((send) async {
+            send({'token': await HiveService.getToken()});
           })
           .disableAutoConnect()
           .enableAutoConnect()
